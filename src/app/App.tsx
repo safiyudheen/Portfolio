@@ -678,10 +678,13 @@ function Nav() {
 
 // ─── Hero Project Stack ────────────────────────────────────────────────────────
 
-function HeroProjectStack() {
+function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement | null } }) {
   const featured = PROJECTS.filter((p) => p.featured);
   const [active, setActive] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [reveal, setReveal] = useState(0);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const scrollY = useScrollY();
 
   useEffect(() => {
     if (isHovered) return;
@@ -689,13 +692,32 @@ function HeroProjectStack() {
     return () => clearInterval(t);
   }, [isHovered, featured.length]);
 
+  useEffect(() => {
+    const stack = stackRef.current;
+    const target = targetRef?.current;
+    if (!stack || !target) return;
+
+    const start = stack.offsetTop + stack.offsetHeight - window.innerHeight * 0.85;
+    const end = target.offsetTop - window.innerHeight * 0.35;
+    const progress = (scrollY - start) / Math.max(1, end - start);
+    setReveal(Math.min(1, Math.max(0, progress)));
+  }, [scrollY, targetRef]);
+
+  const gridColumnCount = 3;
+  const gridGap = 14;
+  const finalCardWidth = 122;
+  const finalCardHeight = 180;
+  const totalGridWidth = finalCardWidth * gridColumnCount + gridGap * (gridColumnCount - 1);
+  const gridOffsetX = (440 - totalGridWidth) / 2;
+
   const scrollToWorks = () =>
     document.getElementById("expertise")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div
-      className="relative w-full flex items-center justify-center"
-      style={{ height: 460 }}
+      ref={stackRef}
+      className="relative w-full flex items-center justify-center overflow-hidden"
+      style={{ height: 520 }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -707,14 +729,23 @@ function HeroProjectStack() {
         const i = featured.length - 1 - ri; // original index
         const offset = i - active;
         const isActive = i === active;
+        const col = i % gridColumnCount;
+        const row = Math.floor(i / gridColumnCount);
 
-        // Cards behind the active one fan out slightly
-        const rotate = isActive ? 0 : offset * 3.5;
-        const translateX = isActive ? 0 : offset * 14;
-        const translateY = isActive ? 0 : Math.abs(offset) * 6;
-        const scale = isActive ? 1 : 1 - Math.abs(offset) * 0.055;
+        const stackRotate = isActive ? 0 : offset * 3.5;
+        const stackX = isActive ? 0 : offset * 14;
+        const stackY = isActive ? 0 : Math.abs(offset) * 6;
+
+        const gridX = gridOffsetX + col * (finalCardWidth + gridGap);
+        const gridY = row * (finalCardHeight + gridGap);
+
+        const x = stackX * (1 - reveal) + gridX * reveal;
+        const y = stackY * (1 - reveal) + gridY * reveal;
+        const rotate = stackRotate * (1 - reveal);
+        const width = 260 * (1 - reveal) + finalCardWidth * reveal;
+        const height = 340 * (1 - reveal) + finalCardHeight * reveal;
         const opacity = Math.abs(offset) > 3 ? 0 : 1 - Math.abs(offset) * 0.18;
-        const zIndex = featured.length - Math.abs(offset);
+        const zIndex = reveal < 0.5 ? featured.length - Math.abs(offset) : i + 1;
 
         return (
           <motion.a
@@ -724,9 +755,8 @@ function HeroProjectStack() {
             rel={project.link ? "noopener noreferrer" : undefined}
             animate={{
               rotate,
-              x: translateX,
-              y: translateY,
-              scale,
+              x,
+              y,
               opacity,
               zIndex,
             }}
@@ -738,8 +768,8 @@ function HeroProjectStack() {
                 scrollToWorks();
               }
             }}
-            className="absolute w-[260px] h-[340px] rounded-2xl overflow-hidden shadow-2xl cursor-pointer group"
-            style={{ transformOrigin: "bottom center" }}
+            className="absolute rounded-2xl overflow-hidden shadow-2xl cursor-pointer group"
+            style={{ width, height, transformOrigin: "bottom center" }}
           >
             <img
               src={project.image}
@@ -777,7 +807,7 @@ function HeroProjectStack() {
       })}
 
       {/* Dot indicators */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-2">
+      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-2 transition-opacity duration-300 ${reveal > 0.85 ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
         {featured.map((_, i) => (
           <button
             key={i}
@@ -796,7 +826,7 @@ function HeroProjectStack() {
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
-function Hero() {
+function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null } }) {
   return (
     <section className="relative min-h-screen flex flex-col justify-center overflow-x-hidden bg-[#F7F7F5]">
       {/* Dot grid */}
@@ -856,9 +886,9 @@ function Hero() {
           {/* ── Right: interactive card stack — 40% ─────────────────────── */}
           <div className="hidden lg:flex items-center justify-center">
             <div className="w-full max-w-[440px]">
-              <HeroProjectStack />
+              <HeroProjectStack targetRef={featuredRef} />
               <p className="text-center text-[0.62rem] font-mono text-[#121212]/25 tracking-[0.18em] uppercase mt-6">
-                Click a card to explore · auto-cycles every 3s
+                Click a card to explore · auto-cycles every 3s · scroll to reveal grid
               </p>
             </div>
           </div>
@@ -929,10 +959,27 @@ function FeaturedCard({ project, large, index }: { project: Project; large: bool
   );
 }
 
-function FeaturedWork() {
+function FeaturedWork({ sectionRef }: { sectionRef: { current: HTMLDivElement | null } }) {
   const featured = PROJECTS.filter((p) => p.featured);
   return (
-    null
+    <section ref={sectionRef} className="bg-white">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-20">
+        <div className="mb-12">
+          <SectionLabel text="Featured Projects" />
+          <h2 className="font-display text-[clamp(2rem,4vw,3rem)] font-semibold text-[#121212] tracking-[-0.03em] leading-tight mb-4">
+            Six spotlight projects, revealed on scroll.
+          </h2>
+          <p className="max-w-2xl text-[#121212]/70 leading-7">
+            The hero stack expands into a clean 3-column grid as you move down the page, keeping the focus on featured work and smooth motion.
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((project, index) => (
+            <FeaturedCard project={project} large={false} index={index} key={project.id} />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -1577,6 +1624,8 @@ function SectionLabel({ text }: { text: string }) {
 // ─── App ──────────────────────────────────────────────────────────────────────
 
 export default function App() {
+  const featuredRef = useRef<HTMLDivElement>(null);
+
   return (
     <>
       <style>{`
@@ -1599,8 +1648,8 @@ export default function App() {
       <div className="bg-[#F7F7F5] text-[#121212]">
         <ProgressBar />
         <Nav />
-        <Hero />
-        <FeaturedWork />
+        <Hero featuredRef={featuredRef} />
+        <FeaturedWork sectionRef={featuredRef} />
         <ExpertiseSection />
         <AboutSection />
         <ProcessSection />
