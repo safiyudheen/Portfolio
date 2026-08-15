@@ -6,12 +6,26 @@
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>Safiyudheen Portfolio Website</title>
-      <meta name="description" content="Portfolio of Safiyudheen — UI/UX & Multi-disciplinary Designer specializing in intuitive SaaS interfaces, user-centered digital experiences, and design systems." />
-      <meta name="robots" content="noindex, nofollow" />
+      <link rel="icon" type="image/png" href="/favicon.png" />
+      <meta name="description" content="Portfolio of Safiyudheen — Architect turned UX Designer working across product design, motion graphics, and learning experience design, with AI-augmented workflows. Based in Hyderabad." />
+      <meta name="robots" content="index, follow" />
+      <script>
+        // Ensure dark mode class is present before React mounts to avoid a flash
+        try {
+          const stored = localStorage.getItem('theme');
+          if (stored === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          try { document.documentElement.classList.add('dark'); } catch {}
+        }
+      </script>
       <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
       
-      <script type="module" crossorigin src="/assets/index-C2OCfWpa.js"></script>
-      <link rel="stylesheet" crossorigin href="/assets/index-CVFPRoxM.css">
+      <script type="module" crossorigin src="/assets/index-B-AjXR_t.js"></script>
+      <link rel="stylesheet" crossorigin href="/assets/index-CqWXW2q5.css">
     </head>
 
     <body>

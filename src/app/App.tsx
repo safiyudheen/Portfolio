@@ -31,10 +31,10 @@ function useTheme() {
 
 function ThemeProvider({ children }: { children: ReactNode }) {
   const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return false;
+    if (typeof window === "undefined") return true;
     const stored = localStorage.getItem("theme");
     if (stored) return stored === "dark";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return true; // default to dark mode
   });
 
   useEffect(() => {
@@ -1568,6 +1568,7 @@ function Footer() {
 
 function FAB() {
   const scrollY = useScrollY();
+  const fabRef = useRef<HTMLDivElement | null>(null);
   const heroHeight = typeof window !== "undefined" ? window.innerHeight : 800;
   const contactTop = typeof window !== "undefined"
     ? (document.getElementById("contact")?.offsetTop ?? Infinity)
@@ -1575,24 +1576,64 @@ function FAB() {
   const visible = scrollY > heroHeight * 0.6 && scrollY < contactTop - 80;
   const [hovered, setHovered] = useState<"mail" | "download" | null>(null);
   const [idle, setIdle] = useState(false);
+  const [pointerNear, setPointerNear] = useState(false);
 
   useEffect(() => {
+    if (pointerNear || hovered) {
+      setIdle(false);
+      return;
+    }
+
     setIdle(false);
     const t = setTimeout(() => setIdle(true), 2500);
     return () => clearTimeout(t);
-  }, [scrollY]);
+  }, [scrollY, pointerNear, hovered]);
+
+  useEffect(() => {
+    const handlePointerMove = (event: PointerEvent) => {
+      const element = fabRef.current;
+      if (!element) return;
+
+      const rect = element.getBoundingClientRect();
+      const proximity = 140;
+      const near =
+        event.clientX >= rect.left - proximity &&
+        event.clientX <= rect.right + proximity &&
+        event.clientY >= rect.top - proximity &&
+        event.clientY <= rect.bottom + proximity;
+
+      setPointerNear(near);
+      if (near) setIdle(false);
+    };
+
+    const handlePointerLeave = () => setPointerNear(false);
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerleave", handlePointerLeave);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerleave", handlePointerLeave);
+    };
+  }, []);
 
   const primaryText = hovered === "download" ? "Download my resume" : "Send me a message";
   const secondaryText = hovered === "download" ? "or send me a message" : "or download my resume";
+  const shouldShow = !idle || hovered || pointerNear;
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
+          ref={fabRef}
           initial={{ opacity: 0, y: 20, scale: 0.94 }}
-          animate={{ opacity: idle && !hovered ? 0 : 1, y: 0, scale: 1 }}
+          animate={{ opacity: shouldShow ? 1 : 0, y: shouldShow ? 0 : 20, scale: shouldShow ? 1 : 0.96 }}
           exit={{ opacity: 0, y: 20, scale: 0.94 }}
-          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          transition={{
+            opacity: { duration: 0.24, ease: "easeOut" },
+            y: { type: "spring", stiffness: 360, damping: 30 },
+            scale: { duration: 0.2, ease: "easeOut" },
+          }}
           className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 pl-5 pr-2 py-2 rounded-full bg-surf/90 backdrop-blur-xl border border-ink/[0.08]"
           style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.08)" }}
         >
