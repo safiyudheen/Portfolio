@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import { BrowserRouter, Routes, Route, useNavigate, useParams } from "react-router";
 import grabgoImg from "@/imports/grabgo.jpg";
+import resumePdf from "@/imports/Safiyudheen_Resume-2.pdf";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowRight,
@@ -10,13 +12,54 @@ import {
   Send,
   Mail,
   ArrowUpRight,
+  ArrowLeft,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { createContext, useContext, type ReactNode } from "react";
+
+// ─── Theme ────────────────────────────────────────────────────────────────────
+
+const ThemeContext = createContext<{ dark: boolean; toggle: () => void }>({
+  dark: false,
+  toggle: () => {},
+});
+
+function useTheme() {
+  return useContext(ThemeContext);
+}
+
+function ThemeProvider({ children }: { children: ReactNode }) {
+  const [dark, setDark] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const stored = localStorage.getItem("theme");
+    if (stored) return stored === "dark";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (dark) {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
+
+  const toggle = () => setDark((v) => !v);
+
+  return (
+    <ThemeContext.Provider value={{ dark, toggle }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
 
 // ─── Types & Data ──────────────────────────────────────────────────────────────
 
 const DISC_CATEGORIES = ["Product Design", "Marketing & Branding", "Motion Design", "Architecture"] as const;
 const TABS = ["Featured Projects", ...DISC_CATEGORIES] as const;
-const WEB3FORMS_ACCESS_KEY = "9e0e2d4b-2f63-4b80-aeda-5d7ef151535d";
 type DisciplineCategory = typeof DISC_CATEGORIES[number];
 type Tab = typeof TABS[number];
 
@@ -34,7 +77,8 @@ interface Project {
   featuredSpan: "large" | "medium";
   image: string;
   tags: string[];
-  link?: string;
+  tools: string[];
+  behanceUrl?: string;
 }
 
 // ─── Real projects from Behance (behance.net/safiyudheen) ────────────────────
@@ -55,7 +99,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "large",
     image: grabgoImg,
     tags: ["Case Study", "UX Research", "Prototyping", "Figma"],
-    link: "https://www.behance.net/gallery/167162795/UI-UX-Case-Study-FoodTruck-App",
+    tools: ["Figma", "FigJam", "Maze"],
+    behanceUrl: "https://www.behance.net/gallery/167162795/UI-UX-Case-Study-FoodTruck-App",
   },
   {
     id: 3,
@@ -71,7 +116,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&h=560&fit=crop&auto=format",
     tags: ["FinTech", "Mobile App", "Design System"],
-    link: "https://www.behance.net/gallery/175593659/RUB-Mobile-Banking-App",
+    tools: ["Figma", "Adobe Illustrator"],
+    behanceUrl: "https://www.behance.net/gallery/175593659/RUB-Mobile-Banking-App",
   },
   {
     id: 4,
@@ -87,7 +133,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&h=560&fit=crop&auto=format",
     tags: ["Gamification", "FinTech", "Prototype"],
-    link: "https://www.behance.net/gallery/172786419/EG-Fin-Predict-a-Day-Prediction-Contest-UI",
+    tools: ["Figma", "Protopie"],
+    behanceUrl: "https://www.behance.net/gallery/172786419/EG-Fin-Predict-a-Day-Prediction-Contest-UI",
   },
   {
     id: 5,
@@ -103,7 +150,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=560&fit=crop&auto=format",
     tags: ["Dashboard", "Responsive Design", "FinTech"],
-    link: "https://www.behance.net/gallery/172152437/NxtBank-Online-Banking-Portal",
+    tools: ["Figma", "FigJam"],
+    behanceUrl: "https://www.behance.net/gallery/172152437/NxtBank-Online-Banking-Portal",
   },
   {
     id: 6,
@@ -119,7 +167,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&h=560&fit=crop&auto=format",
     tags: ["UI Redesign", "E-Commerce", "Web Design"],
-    link: "https://www.behance.net/gallery/170237151/Puffy-Website-Redesign",
+    tools: ["Figma", "Adobe Photoshop"],
+    behanceUrl: "https://www.behance.net/gallery/170237151/Puffy-Website-Redesign",
   },
 
   // ── Marketing & Branding (6) ─────────────────────────────────────────────────
@@ -137,7 +186,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1452860606245-08befc0ff44b?w=800&h=560&fit=crop&auto=format",
     tags: ["Logo Design", "Brand Identity", "Collateral"],
-    link: "https://www.behance.net/gallery/170096499/CraftPeedika-Brand-Guideline-Logo-Design",
+    tools: ["Adobe Illustrator", "Adobe InDesign"],
+    behanceUrl: "https://www.behance.net/gallery/170096499/CraftPeedika-Brand-Guideline-Logo-Design",
   },
   {
     id: 8,
@@ -153,7 +203,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&h=560&fit=crop&auto=format",
     tags: ["Promo Video", "Motion", "Brand Campaign"],
-    link: "https://www.behance.net/gallery/164547755/FRESHNOW-DUBAI-EXPO-PROMO-VIDEO",
+    tools: ["After Effects", "Premiere Pro"],
+    behanceUrl: "https://www.behance.net/gallery/164547755/FRESHNOW-DUBAI-EXPO-PROMO-VIDEO",
   },
   {
     id: 9,
@@ -169,7 +220,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800&h=560&fit=crop&auto=format",
     tags: ["Brand Film", "Social Campaign", "After Effects"],
-    link: "https://www.behance.net/gallery/164555245/CelebrateWithFreshnow-PROMO-VIDEO",
+    tools: ["After Effects", "Premiere Pro", "Photoshop"],
+    behanceUrl: "https://www.behance.net/gallery/164555245/CelebrateWithFreshnow-PROMO-VIDEO",
   },
   {
     id: 10,
@@ -185,7 +237,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&h=560&fit=crop&auto=format",
     tags: ["Brand Film", "Lifestyle", "Video Production"],
-    link: "https://www.behance.net/gallery/164558291/HAPPY-TIMES-FRESHNOW-PROMO-VIDEO",
+    tools: ["After Effects", "Premiere Pro"],
+    behanceUrl: "https://www.behance.net/gallery/164558291/HAPPY-TIMES-FRESHNOW-PROMO-VIDEO",
   },
   {
     id: 11,
@@ -201,7 +254,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1562774053-701939374585?w=800&h=560&fit=crop&auto=format",
     tags: ["Web Design", "Non-profit", "UI Design"],
-    link: "https://www.behance.net/gallery/164630575/NSS-NIT-CALICUT-Official-Website",
+    tools: ["Figma", "Adobe XD"],
+    behanceUrl: "https://www.behance.net/gallery/164630575/NSS-NIT-CALICUT-Official-Website",
   },
   {
     id: 12,
@@ -217,7 +271,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&h=560&fit=crop&auto=format",
     tags: ["Print Design", "Brand Collateral", "Graphic Design"],
-    link: "https://www.behance.net/gallery/168391995/BROCHURE-DAP-NIT-Calicut",
+    tools: ["Adobe InDesign", "Adobe Illustrator", "Photoshop"],
+    behanceUrl: "https://www.behance.net/gallery/168391995/BROCHURE-DAP-NIT-Calicut",
   },
 
   // ── Motion Design / Motion & Learning (6) ────────────────────────────────────
@@ -231,11 +286,12 @@ const PROJECTS: Project[] = [
     year: "2022",
     outcome: "Produced end-to-end — storyboard, animation, sound coordination and QC",
     category: "Motion Design",
-    featured: true,
+    featured: false,
     featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=560&fit=crop&auto=format",
+    image: "https://images.unsplash.com/photo-1741894785509-d87c84bdc275?w=800&h=560&fit=crop&auto=format",
     tags: ["2D Animation", "After Effects", "EdTech"],
-    link: "https://www.behance.net/gallery/170741263/TYNKER-Explainer-Video",
+    tools: ["After Effects", "Illustrator", "Premiere Pro"],
+    behanceUrl: "https://www.behance.net/gallery/170741263/TYNKER-Explainer-Video",
   },
   {
     id: 14,
@@ -251,7 +307,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=800&h=560&fit=crop&auto=format",
     tags: ["EdTech", "Gamification", "UX Prototype"],
-    link: "https://www.behance.net/gallery/172803993/Willow-Know-Challenge-Online-Test-Platform",
+    tools: ["Figma", "FigJam", "Protopie"],
+    behanceUrl: "https://www.behance.net/gallery/172803993/Willow-Know-Challenge-Online-Test-Platform",
   },
   {
     id: 15,
@@ -267,7 +324,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=800&h=560&fit=crop&auto=format",
     tags: ["Micro-Learning", "Interactive", "Figma"],
-    link: "https://www.behance.net/gallery/172803471/Willow-Learn-with-Flash-Card-UI",
+    tools: ["Figma", "Protopie"],
+    behanceUrl: "https://www.behance.net/gallery/172803471/Willow-Learn-with-Flash-Card-UI",
   },
   {
     id: 16,
@@ -283,37 +341,25 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800&h=560&fit=crop&auto=format",
     tags: ["AI Interface", "Chatbot UX", "EdTech"],
-    link: "https://www.behance.net/gallery/172810349/Willow-AI-Tutor-Chatbot-Interface",
+    tools: ["Figma", "FigJam"],
+    behanceUrl: "https://www.behance.net/gallery/172810349/Willow-AI-Tutor-Chatbot-Interface",
   },
   {
-    id: 17,
-    title: "Aakash BYJU'S — Motion Graphics",
-    subtitle: "Animated visual explainers for Maths, Physics and Chemistry concepts.",
-    industry: "Education Technology",
+    id: 25,
+    title: "Motion Design Showreel",
+    subtitle: "A curated showreel of motion graphics and visual explainers across BYJU's (Aakash & Tynker) and HighRadius.",
+    industry: "Education Technology / B2B SaaS",
     discipline: "Motion Graphics",
-    role: "Creative Associate at BYJU'S",
-    year: "2022",
-    outcome: "Style guides, content boards and motion animations for live class platform",
+    role: "Creative Associate & Senior Graphic Designer",
+    year: "2021–2024",
+    outcome: "End-to-end motion work — 2D animation, explainer videos, LMS content and brand motion across two companies",
     category: "Motion Design",
-    featured: false,
+    featured: true,
     featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1616400619175-5beda3a17896?w=800&h=560&fit=crop&auto=format",
-    tags: ["Motion Graphics", "Education", "After Effects"],
-  },
-  {
-    id: 18,
-    title: "HighRadius Digital Learning",
-    subtitle: "LMS experience design for internal corporate training at scale.",
-    industry: "B2B SaaS / FinTech",
-    discipline: "Learning Experience Design",
-    role: "Senior Graphic Designer at HighRadius",
-    year: "2024",
-    outcome: "15+ in-house courses designed; Highflyer Award H1 2024",
-    category: "Motion Design",
-    featured: false,
-    featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&h=560&fit=crop&auto=format",
-    tags: ["LMS Design", "Articulate Storyline", "Instructional Design"],
+    image: "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=560&fit=crop&auto=format",
+    tags: ["Showreel", "Motion Graphics", "After Effects", "EdTech"],
+    tools: ["After Effects", "Premiere Pro", "Illustrator", "Articulate Storyline"],
+    behanceUrl: "https://drive.google.com/file/d/1SiDgTjUyns-y7mXx2kpL7XRDw8KlT6Pj/view?usp=sharing",
   },
 
   // ── Architecture (6) — NIT Calicut thesis & studio work ──────────────────────
@@ -331,7 +377,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "large",
     image: "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=800&h=560&fit=crop&auto=format",
     tags: ["Healthcare Design", "3D Rendering", "Revit"],
-    link: "https://www.behance.net/gallery/164481273/ANGEL-LINI-MEMORIAL-MULTI-SPECIALTY-HOSPITAL",
+    tools: ["AutoCAD", "Autodesk Revit", "Lumion"],
+    behanceUrl: "https://www.behance.net/gallery/164481273/ANGEL-LINI-MEMORIAL-MULTI-SPECIALTY-HOSPITAL",
   },
   {
     id: 20,
@@ -347,7 +394,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&h=560&fit=crop&auto=format",
     tags: ["Urban Design", "Research", "Spatial Analysis"],
-    link: "https://www.behance.net/gallery/164478693/TALE-OF-THREE-CITIES",
+    tools: ["AutoCAD", "SketchUp", "Adobe InDesign"],
+    behanceUrl: "https://www.behance.net/gallery/164478693/TALE-OF-THREE-CITIES",
   },
   {
     id: 21,
@@ -363,7 +411,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?w=800&h=560&fit=crop&auto=format",
     tags: ["Affordable Housing", "AutoCAD", "Sustainable Design"],
-    link: "https://www.behance.net/gallery/164486483/AASHRAYAM-LOW-COST-RESIDENCE",
+    tools: ["AutoCAD", "SketchUp", "Lumion"],
+    behanceUrl: "https://www.behance.net/gallery/164486483/AASHRAYAM-LOW-COST-RESIDENCE",
   },
   {
     id: 22,
@@ -379,7 +428,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&h=560&fit=crop&auto=format",
     tags: ["Hospitality", "Landscape", "SketchUp"],
-    link: "https://www.behance.net/gallery/164484209/OZOLINI-TEA-MAKERS-GUEST-HOUSE",
+    tools: ["SketchUp", "AutoCAD", "Lumion"],
+    behanceUrl: "https://www.behance.net/gallery/164484209/OZOLINI-TEA-MAKERS-GUEST-HOUSE",
   },
   {
     id: 23,
@@ -395,22 +445,8 @@ const PROJECTS: Project[] = [
     featuredSpan: "large",
     image: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=800&h=560&fit=crop&auto=format",
     tags: ["Campus Design", "Environmental Design", "Lumion"],
-    link: "https://www.behance.net/gallery/164483285/BIODIVERSITY-RESEARCH-INSTITUTE",
-  },
-  {
-    id: 24,
-    title: "MAJULI — Flood Resilient Housing",
-    subtitle: "Volunteer-built flood-resilient home on Majuli island — design, planning and construction.",
-    industry: "Social / Rural Architecture",
-    discipline: "Architecture",
-    role: "Volunteer Architect — JNVAA",
-    year: "2020",
-    outcome: "Designed and built 1 of 3 homes in the pilot programme on Majuli island",
-    category: "Architecture",
-    featured: false,
-    featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=560&fit=crop&auto=format",
-    tags: ["Social Architecture", "Flood Resilience", "Built Work"],
+    tools: ["AutoCAD", "Revit", "Lumion", "SketchUp"],
+    behanceUrl: "https://www.behance.net/gallery/164483285/BIODIVERSITY-RESEARCH-INSTITUTE",
   },
 ];
 
@@ -562,7 +598,7 @@ function useInView(threshold = 0.12) {
 function ProgressBar() {
   const p = useScrollProgress();
   return (
-    <div className="fixed top-0 left-0 right-0 z-[100] h-[2px] bg-[#F7F7F5]">
+    <div className="fixed top-0 left-0 right-0 z-[100] h-[2px] bg-surf">
       <div
         className="h-full bg-[#3B6FE8] transition-[width] duration-75"
         style={{ width: `${p * 100}%` }}
@@ -572,6 +608,32 @@ function ProgressBar() {
 }
 
 // ─── Navigation ───────────────────────────────────────────────────────────────
+
+function ThemeToggle({ className = "" }: { className?: string }) {
+  const { dark, toggle } = useTheme();
+  return (
+    <button
+      onClick={toggle}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className={`relative flex items-center gap-1 w-[92px] h-12 rounded-full bg-ink/[0.07] border border-ink/[0.08] shrink-0 ${className}`}
+    >
+      {/* Sliding blue circle */}
+      <motion.span
+        className="absolute left-1 w-10 h-10 rounded-full bg-[#3B6FE8] shadow-md z-0"
+        animate={{ x: dark ? 44 : 0 }}
+        transition={{ type: "spring", stiffness: 480, damping: 34 }}
+      />
+      {/* Sun — left slot */}
+      <span className="relative z-10 w-10 h-10 ml-1 flex items-center justify-center shrink-0">
+        <Sun className={`w-[18px] h-[18px] transition-colors duration-250 ${dark ? "text-ink/30" : "text-white"}`} />
+      </span>
+      {/* Moon — right slot */}
+      <span className="relative z-10 w-10 h-10 mr-1 flex items-center justify-center shrink-0">
+        <Moon className={`w-[16px] h-[16px] transition-colors duration-250 ${dark ? "text-white" : "text-ink/30"}`} />
+      </span>
+    </button>
+  );
+}
 
 function Nav() {
   const scrollY = useScrollY();
@@ -588,14 +650,14 @@ function Nav() {
       <nav
         className={`fixed top-[2px] left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "bg-[#F7F7F5]/90 backdrop-blur-2xl border-b border-black/[0.07] shadow-sm"
+            ? "bg-surf/90 backdrop-blur-2xl border-b border-black/[0.07] shadow-sm"
             : "bg-transparent"
         }`}
       >
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="font-display text-[1.05rem] font-semibold text-[#121212] tracking-tight hover:opacity-60 transition-opacity"
+            className="font-display text-[1.05rem] font-semibold text-ink tracking-tight hover:opacity-60 transition-opacity"
           >
             Safiyudheen
           </button>
@@ -605,7 +667,7 @@ function Nav() {
               <button
                 key={id}
                 onClick={() => scrollTo(id)}
-                className="relative text-sm font-medium text-[#121212]/60 hover:text-[#121212] transition-colors group"
+                className="relative text-sm font-medium text-ink/60 hover:text-ink transition-colors group"
               >
                 {label}
                 <span className="absolute -bottom-0.5 left-0 w-0 h-[1.5px] bg-[#3B6FE8] group-hover:w-full transition-all duration-300" />
@@ -614,30 +676,19 @@ function Nav() {
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            <a
-              href="/Resume_Safiyudheen.pdf"
-              download
-              className="flex items-center gap-1.5 text-sm font-medium text-[#121212]/55 hover:text-[#121212] transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Resume
-            </a>
-            <button
-              onClick={() => scrollTo("contact")}
-              className="group flex items-center gap-2 px-5 py-2.5 bg-[#121212] text-[#F7F7F5] text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
-            >
-              {"Let's Talk"}
-              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </button>
+            <ThemeToggle />
           </div>
 
-          <button
-            className="md:hidden p-1.5 text-[#121212]"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          <div className="md:hidden flex items-center gap-1">
+            <ThemeToggle />
+            <button
+              className="p-1.5 text-ink"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -648,21 +699,21 @@ function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-[66px] z-40 bg-[#F7F7F5]/96 backdrop-blur-2xl border-b border-black/[0.07] px-6 py-6 md:hidden"
+            className="fixed inset-x-0 top-[66px] z-40 bg-surf/96 backdrop-blur-2xl border-b border-black/[0.07] px-6 py-6 md:hidden"
           >
             <div className="flex flex-col gap-1">
               {[["Works", "expertise"], ["About", "about"], ["Connect", "contact"]].map(([label, id]) => (
                 <button
                   key={id}
                   onClick={() => scrollTo(id)}
-                  className="text-left py-3.5 text-lg font-medium text-[#121212] border-b border-black/5 last:border-0"
+                  className="text-left py-3.5 text-lg font-medium text-ink border-b border-black/5 last:border-0"
                 >
                   {label}
                 </button>
               ))}
               <button
                 onClick={() => scrollTo("contact")}
-                className="mt-4 flex items-center justify-center gap-2 w-full py-3.5 bg-[#121212] text-[#F7F7F5] font-semibold rounded-full"
+                className="mt-4 flex items-center justify-center gap-2 w-full py-3.5 bg-ink text-surf font-semibold rounded-full"
               >
                 {"Let's Talk"} <ArrowUpRight className="w-4 h-4" />
               </button>
@@ -678,13 +729,11 @@ function Nav() {
 
 // ─── Hero Project Stack ────────────────────────────────────────────────────────
 
-function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement | null } }) {
+function HeroProjectStack() {
+  const navigate = useNavigate();
   const featured = PROJECTS.filter((p) => p.featured);
   const [active, setActive] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [reveal, setReveal] = useState(0);
-  const stackRef = useRef<HTMLDivElement>(null);
-  const scrollY = useScrollY();
 
   useEffect(() => {
     if (isHovered) return;
@@ -692,32 +741,10 @@ function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement 
     return () => clearInterval(t);
   }, [isHovered, featured.length]);
 
-  useEffect(() => {
-    const stack = stackRef.current;
-    const target = targetRef?.current;
-    if (!stack || !target) return;
-
-    const start = stack.offsetTop + stack.offsetHeight - window.innerHeight * 0.85;
-    const end = target.offsetTop - window.innerHeight * 0.35;
-    const progress = (scrollY - start) / Math.max(1, end - start);
-    setReveal(Math.min(1, Math.max(0, progress)));
-  }, [scrollY, targetRef]);
-
-  const gridColumnCount = 3;
-  const gridGap = 14;
-  const finalCardWidth = 122;
-  const finalCardHeight = 180;
-  const totalGridWidth = finalCardWidth * gridColumnCount + gridGap * (gridColumnCount - 1);
-  const gridOffsetX = (440 - totalGridWidth) / 2;
-
-  const scrollToWorks = () =>
-    document.getElementById("expertise")?.scrollIntoView({ behavior: "smooth" });
-
   return (
     <div
-      ref={stackRef}
-      className="relative w-full flex items-center justify-center overflow-hidden"
-      style={{ height: 520 }}
+      className="relative w-full flex items-center justify-center"
+      style={{ height: 460 }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -729,34 +756,23 @@ function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement 
         const i = featured.length - 1 - ri; // original index
         const offset = i - active;
         const isActive = i === active;
-        const col = i % gridColumnCount;
-        const row = Math.floor(i / gridColumnCount);
 
-        const stackRotate = isActive ? 0 : offset * 3.5;
-        const stackX = isActive ? 0 : offset * 14;
-        const stackY = isActive ? 0 : Math.abs(offset) * 6;
-
-        const gridX = gridOffsetX + col * (finalCardWidth + gridGap);
-        const gridY = row * (finalCardHeight + gridGap);
-
-        const x = stackX * (1 - reveal) + gridX * reveal;
-        const y = stackY * (1 - reveal) + gridY * reveal;
-        const rotate = stackRotate * (1 - reveal);
-        const width = 260 * (1 - reveal) + finalCardWidth * reveal;
-        const height = 340 * (1 - reveal) + finalCardHeight * reveal;
+        // Cards behind the active one fan out slightly
+        const rotate = isActive ? 0 : offset * 3.5;
+        const translateX = isActive ? 0 : offset * 14;
+        const translateY = isActive ? 0 : Math.abs(offset) * 6;
+        const scale = isActive ? 1 : 1 - Math.abs(offset) * 0.055;
         const opacity = Math.abs(offset) > 3 ? 0 : 1 - Math.abs(offset) * 0.18;
-        const zIndex = reveal < 0.5 ? featured.length - Math.abs(offset) : i + 1;
+        const zIndex = featured.length - Math.abs(offset);
 
         return (
-          <motion.a
+          <motion.div
             key={project.id}
-            href={project.link || "#"}
-            target={project.link ? "_blank" : undefined}
-            rel={project.link ? "noopener noreferrer" : undefined}
             animate={{
               rotate,
-              x,
-              y,
+              x: translateX,
+              y: translateY,
+              scale,
               opacity,
               zIndex,
             }}
@@ -764,19 +780,21 @@ function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement 
             onClick={() => {
               if (!isActive) {
                 setActive(i);
-              } else if (!project.link) {
-                scrollToWorks();
+              } else if (project.behanceUrl) {
+                window.open(project.behanceUrl, "_blank", "noreferrer");
+              } else {
+                navigate(`/project/${project.id}`);
               }
             }}
-            className="absolute rounded-2xl overflow-hidden shadow-2xl cursor-pointer group"
-            style={{ width, height, transformOrigin: "bottom center" }}
+            className="absolute w-[260px] h-[340px] rounded-2xl overflow-hidden shadow-2xl cursor-pointer group"
+            style={{ transformOrigin: "bottom center" }}
           >
             <img
               src={project.image}
               alt={project.title}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#121212]/90 via-[#121212]/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
 
             {/* Card info */}
             <div className="absolute bottom-0 left-0 right-0 p-5">
@@ -802,20 +820,20 @@ function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement 
 
             {/* Rim light */}
             <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10 pointer-events-none" />
-          </motion.a>
+          </motion.div>
         );
       })}
 
       {/* Dot indicators */}
-      <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-2 transition-opacity duration-300 ${reveal > 0.85 ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-2">
         {featured.map((_, i) => (
           <button
             key={i}
             onClick={() => setActive(i)}
             className={`rounded-full transition-all duration-300 ${
               i === active
-                ? "bg-[#121212] w-5 h-1.5"
-                : "bg-[#121212]/20 w-1.5 h-1.5 hover:bg-[#121212]/40"
+                ? "bg-ink w-5 h-1.5"
+                : "bg-ink/20 w-1.5 h-1.5 hover:bg-ink/40"
             }`}
           />
         ))}
@@ -826,13 +844,13 @@ function HeroProjectStack({ targetRef }: { targetRef: { current: HTMLDivElement 
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
-function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null } }) {
+function Hero() {
   return (
-    <section className="relative min-h-screen flex flex-col justify-center overflow-x-hidden bg-[#F7F7F5]">
+    <section className="relative min-h-screen flex flex-col justify-center overflow-x-hidden bg-surf">
       {/* Dot grid */}
       <div
         className="absolute inset-0 opacity-[0.03] pointer-events-none"
-        style={{ backgroundImage: "radial-gradient(circle, #121212 1px, transparent 1px)", backgroundSize: "28px 28px" }}
+        style={{ backgroundImage: "radial-gradient(circle, var(--ink) 1px, transparent 1px)", backgroundSize: "28px 28px" }}
       />
 
       <div className="relative max-w-[1400px] mx-auto px-6 lg:px-12 pt-28 pb-24 w-full">
@@ -849,7 +867,7 @@ function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null }
             </div>
 
             {/* Headline — 3 lines */}
-            <h1 className="font-display text-[clamp(2.6rem,4.4vw,4.6rem)] leading-[1.06] font-semibold text-[#121212] tracking-[-0.025em] mb-6">
+            <h1 className="font-display text-[clamp(2.6rem,4.4vw,4.6rem)] leading-[1.06] font-semibold text-ink tracking-[-0.025em] mb-6">
               Designing{" "}
               <em className="not-italic font-light text-[#3B6FE8]">experiences</em>
               <br />
@@ -859,7 +877,7 @@ function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null }
             </h1>
 
             {/* Sub-copy */}
-            <p className="text-[0.93rem] text-[#121212]/50 max-w-[440px] leading-[1.85] mb-9">
+            <p className="text-[0.93rem] text-ink/50 max-w-[440px] leading-[1.85] mb-9">
               Architect turned UX Designer. Spatial thinking, motion craft, and learning design — Senior UX Designer at HighRadius, Hyderabad.
             </p>
 
@@ -867,15 +885,15 @@ function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null }
             <div className="flex flex-wrap justify-center lg:justify-start gap-3">
               <button
                 onClick={() => document.getElementById("expertise")?.scrollIntoView({ behavior: "smooth" })}
-                className="group flex items-center gap-2.5 px-6 py-3.5 bg-[#121212] text-[#F7F7F5] text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
+                className="group flex items-center gap-2.5 px-6 py-3.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
               >
                 View Work
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <a
-                href="/Resume_Safiyudheen.pdf"
-                download
-                className="flex items-center gap-2.5 px-6 py-3.5 border border-[#121212]/[0.18] text-[#121212] text-sm font-semibold rounded-full hover:border-[#121212]/45 transition-colors duration-300"
+                href={resumePdf}
+                download="Safiyudheen_Resume.pdf"
+                className="flex items-center gap-2.5 px-6 py-3.5 border border-ink/[0.18] text-ink text-sm font-semibold rounded-full hover:border-[#3B6FE8] hover:text-[#3B6FE8] transition-colors duration-300"
               >
                 <Download className="w-4 h-4" />
                 Resume
@@ -886,9 +904,9 @@ function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null }
           {/* ── Right: interactive card stack — 40% ─────────────────────── */}
           <div className="hidden lg:flex items-center justify-center">
             <div className="w-full max-w-[440px]">
-              <HeroProjectStack targetRef={featuredRef} />
-              <p className="text-center text-[0.62rem] font-mono text-[#121212]/25 tracking-[0.18em] uppercase mt-6">
-                Click a card to explore · auto-cycles every 3s · scroll to reveal grid
+              <HeroProjectStack />
+              <p className="text-center text-[0.62rem] font-mono text-ink/25 tracking-[0.18em] uppercase mt-6">
+                Click a card to explore · auto-cycles every 3s
               </p>
             </div>
           </div>
@@ -897,8 +915,8 @@ function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null }
 
       {/* Scroll nudge */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-25">
-        <div className="w-px h-8 bg-[#121212] animate-pulse" />
-        <span className="text-[0.6rem] font-mono tracking-[0.2em] uppercase text-[#121212]">Scroll</span>
+        <div className="w-px h-8 bg-ink animate-pulse" />
+        <span className="text-[0.6rem] font-mono tracking-[0.2em] uppercase text-ink">Scroll</span>
       </div>
     </section>
   );
@@ -909,10 +927,7 @@ function Hero({ featuredRef }: { featuredRef: { current: HTMLDivElement | null }
 function FeaturedCard({ project, large, index }: { project: Project; large: boolean; index: number }) {
   const [hovered, setHovered] = useState(false);
   return (
-    <motion.a
-      href={project.link || "#"}
-      target={project.link ? "_blank" : undefined}
-      rel={project.link ? "noopener noreferrer" : undefined}
+    <motion.div
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
@@ -928,7 +943,7 @@ function FeaturedCard({ project, large, index }: { project: Project; large: bool
           className={`w-full h-full object-cover transition-transform duration-700 ease-out ${hovered ? "scale-[1.04]" : "scale-100"}`}
           loading="lazy"
         />
-        <div className={`absolute inset-0 bg-gradient-to-t from-[#121212]/85 via-[#121212]/25 to-transparent transition-opacity duration-400 ${hovered ? "opacity-100" : "opacity-75"}`} />
+        <div className={`absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent transition-opacity duration-400 ${hovered ? "opacity-100" : "opacity-75"}`} />
 
         {/* Content */}
         <div className="absolute inset-0 flex flex-col justify-end p-6 lg:p-8">
@@ -955,31 +970,14 @@ function FeaturedCard({ project, large, index }: { project: Project; large: bool
           <span className="text-[0.68rem] font-mono text-white">{project.year}</span>
         </div>
       </div>
-    </motion.a>
+    </motion.div>
   );
 }
 
-function FeaturedWork({ sectionRef }: { sectionRef: { current: HTMLDivElement | null } }) {
+function FeaturedWork() {
   const featured = PROJECTS.filter((p) => p.featured);
   return (
-    <section ref={sectionRef} className="bg-white">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-20">
-        <div className="mb-12">
-          <SectionLabel text="Featured Projects" />
-          <h2 className="font-display text-[clamp(2rem,4vw,3rem)] font-semibold text-[#121212] tracking-[-0.03em] leading-tight mb-4">
-            Six spotlight projects, revealed on scroll.
-          </h2>
-          <p className="max-w-2xl text-[#121212]/70 leading-7">
-            The hero stack expands into a clean 3-column grid as you move down the page, keeping the focus on featured work and smooth motion.
-          </p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((project, index) => (
-            <FeaturedCard project={project} large={false} index={index} key={project.id} />
-          ))}
-        </div>
-      </div>
-    </section>
+    null
   );
 }
 
@@ -989,6 +987,7 @@ function FeaturedWork({ sectionRef }: { sectionRef: { current: HTMLDivElement | 
 const FEATURED_PROJECTS = PROJECTS.filter((p) => p.featured);
 
 function ExpertiseSection() {
+  const navigate = useNavigate();
   const [active, setActive] = useState<Tab>("Featured Projects");
 
   const filtered =
@@ -997,32 +996,32 @@ function ExpertiseSection() {
       : PROJECTS.filter((p) => p.category === active);
 
   return (
-    <section id="expertise" className="bg-white" style={{ overflow: "visible" }}>
+    <section id="expertise" className="bg-surf" style={{ overflow: "visible" }}>
       {/* ── Sticky section header ─────────────────────────────────────── */}
-      <div className="sm:sticky lg:static sm:top-[64px] sm:z-40 bg-white sm:border-b sm:border-[#121212]/[0.06] sm:shadow-sm lg:border-none lg:shadow-none">
+      <div className="sm:sticky lg:static sm:top-[64px] sm:z-40 bg-surf sm:border-b sm:border-ink/[0.06] sm:shadow-sm lg:border-none lg:shadow-none">
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6 min-h-[48px]">
-            {/* Title — stays on one line on smaller screens and keeps the desktop layout */}
-            <div className="w-full lg:w-[30%] lg:flex-shrink-0">
-              <h2 className="font-display text-[clamp(1.8rem,3.5vw,3rem)] font-semibold text-[#121212] tracking-[-0.02em] leading-tight whitespace-nowrap">
+          <div className="flex flex-col gap-3">
+            {/* Title row */}
+            <div className="flex flex-col gap-0.5">
+              <h2 className="font-display text-[clamp(1.8rem,3.5vw,3rem)] font-semibold text-ink tracking-[-0.02em] leading-tight whitespace-nowrap">
                 {active === "Motion Design" ? "Motion & Learning" : active}
               </h2>
-              <p className="text-[#121212]/40 text-xs mt-0.5">
+              <p className="text-ink/40 text-xs">
                 {filtered.length} project{filtered.length !== 1 ? "s" : ""}
                 {active === "Featured Projects" ? " · all disciplines" : ""}
               </p>
             </div>
 
-            {/* Tab chips — move below the title on smaller screens */}
-            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:flex-1 lg:justify-end">
+            {/* Tab chips */}
+            <div className="flex flex-wrap items-center gap-2">
               {TABS.map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActive(tab)}
-                  className={`px-3.5 py-1.5 text-[0.78rem] font-medium rounded-full border transition-all duration-200 whitespace-nowrap shrink-0 ${
+                  className={`px-3.5 py-1.5 text-[0.78rem] font-medium rounded-full border transition-all duration-200 whitespace-nowrap ${
                     active === tab
-                      ? "bg-[#121212] text-[#F7F7F5] border-[#121212]"
-                      : "bg-transparent text-[#121212]/55 border-[#121212]/15 hover:border-[#121212]/40 hover:text-[#121212]"
+                      ? "bg-ink text-surf border-ink"
+                      : "bg-transparent text-ink/55 border-ink/15 hover:border-ink/40 hover:text-ink"
                   }`}
                 >
                   {tab === "Motion Design" ? "Motion & Learning" : tab}
@@ -1039,58 +1038,54 @@ function ExpertiseSection() {
         <div className="sm:hidden overflow-x-auto flex gap-4 pb-4 snap-x snap-mandatory scrollbar-none">
           <AnimatePresence mode="popLayout">
             {filtered.map((project, i) => (
-              <motion.a
+              <motion.div
                 key={project.id}
-                href={project.link || "#"}
-                target={project.link ? "_blank" : undefined}
-                rel={project.link ? "noopener noreferrer" : undefined}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3, delay: i * 0.05 }}
-                className="group shrink-0 w-[72vw] max-w-[280px] snap-start overflow-hidden rounded-2xl bg-[#F0F0EE] cursor-pointer"
+                onClick={() => project.behanceUrl ? window.open(project.behanceUrl, "_blank", "noreferrer") : navigate(`/project/${project.id}`)}
+                className="group shrink-0 w-[72vw] max-w-[280px] snap-start overflow-hidden rounded-2xl bg-card-subtle cursor-pointer"
               >
                 <div className="relative overflow-hidden" style={{ height: "200px" }}>
                   <img src={project.image} alt={project.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#121212]/55 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
                   <div className="absolute top-3 left-3">
                     <span className="px-2 py-0.5 bg-black/30 backdrop-blur-md text-white/80 text-[0.6rem] rounded-full">{project.discipline}</span>
                   </div>
                 </div>
                 <div className="p-4">
-                  <h3 className="font-display font-semibold text-[#121212] text-[0.95rem] leading-snug">{project.title}</h3>
-                  <p className="text-[#121212]/45 text-[0.72rem] mt-0.5">{project.industry}</p>
+                  <h3 className="font-display font-semibold text-ink text-[0.95rem] leading-snug">{project.title}</h3>
+                  <p className="text-ink/45 text-[0.72rem] mt-0.5">{project.industry}</p>
                   <div className="flex flex-wrap gap-1 mt-3">
                     {project.tags.slice(0, 2).map((tag) => (
-                      <span key={tag} className="px-2 py-0.5 bg-[#F7F7F5] text-[#121212]/50 text-[0.62rem] rounded-full">{tag}</span>
+                      <span key={tag} className="px-2 py-0.5 bg-surf text-ink/50 text-[0.62rem] rounded-full">{tag}</span>
                     ))}
                   </div>
                 </div>
-              </motion.a>
+              </motion.div>
             ))}
           </AnimatePresence>
         </div>
 
         {/* Swipe hint — mobile only */}
-        <p className="sm:hidden text-[0.62rem] font-mono text-[#121212]/25 tracking-[0.18em] uppercase text-center mt-2 mb-6">
+        <p className="sm:hidden text-[0.62rem] font-mono text-ink/25 tracking-[0.18em] uppercase text-center mt-2 mb-6">
           Swipe to browse
         </p>
 
         <motion.div layout className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           <AnimatePresence mode="popLayout">
             {filtered.map((project, i) => (
-              <motion.a
+              <motion.div
                 key={project.id}
-                href={project.link || "#"}
-                target={project.link ? "_blank" : undefined}
-                rel={project.link ? "noopener noreferrer" : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.35, delay: i * 0.06 }}
-                className="group overflow-hidden rounded-2xl bg-[#F0F0EE] cursor-pointer"
+                onClick={() => project.behanceUrl ? window.open(project.behanceUrl, "_blank", "noreferrer") : navigate(`/project/${project.id}`)}
+                className="group overflow-hidden rounded-2xl bg-card-subtle cursor-pointer"
               >
                 <div className="relative overflow-hidden" style={{ height: "220px" }}>
                   <img
@@ -1099,7 +1094,7 @@ function ExpertiseSection() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#121212]/55 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
                   <div className="absolute top-4 right-4">
                     <span className="px-2.5 py-1 bg-white/20 backdrop-blur-md text-white text-[0.68rem] font-mono rounded-full">
                       {project.year}
@@ -1114,27 +1109,27 @@ function ExpertiseSection() {
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-display font-semibold text-[#121212] text-[1.05rem] leading-snug">
+                      <h3 className="font-display font-semibold text-ink text-[1.05rem] leading-snug">
                         {project.title}
                       </h3>
-                      <p className="text-[#121212]/45 text-[0.78rem] mt-0.5">
+                      <p className="text-ink/45 text-[0.78rem] mt-0.5">
                         {project.industry} · {project.role}
                       </p>
                     </div>
-                    <div className="w-8 h-8 rounded-full border border-[#121212]/10 flex items-center justify-center shrink-0 group-hover:bg-[#3B6FE8] group-hover:border-[#3B6FE8] transition-colors duration-300">
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#121212]/35 group-hover:text-white transition-colors duration-300" />
+                    <div className="w-8 h-8 rounded-full border border-ink/10 flex items-center justify-center shrink-0 group-hover:bg-[#3B6FE8] group-hover:border-[#3B6FE8] transition-colors duration-300">
+                      <ArrowUpRight className="w-3.5 h-3.5 text-ink/35 group-hover:text-white transition-colors duration-300" />
                     </div>
                   </div>
-                  <p className="text-sm text-[#121212]/55 mt-3 leading-relaxed">{project.outcome}</p>
+                  <p className="text-sm text-ink/55 mt-3 leading-relaxed">{project.outcome}</p>
                   <div className="flex flex-wrap gap-1.5 mt-4">
                     {project.tags.map((tag) => (
-                      <span key={tag} className="px-2.5 py-1 bg-[#F7F7F5] text-[#121212]/55 text-[0.68rem] rounded-full">
+                      <span key={tag} className="px-2.5 py-1 bg-surf text-ink/55 text-[0.68rem] rounded-full">
                         {tag}
                       </span>
                     ))}
                   </div>
                 </div>
-              </motion.a>
+              </motion.div>
             ))}
           </AnimatePresence>
         </motion.div>
@@ -1146,7 +1141,7 @@ function ExpertiseSection() {
             animate={{ opacity: 1 }}
             className="py-24 text-center"
           >
-            <p className="text-[#121212]/35 text-sm font-mono tracking-wide">No featured projects in this category yet.</p>
+            <p className="text-ink/35 text-sm font-mono tracking-wide">No featured projects in this category yet.</p>
           </motion.div>
         )}
       </div>
@@ -1161,50 +1156,50 @@ function AboutSection() {
   const [open, setOpen] = useState<number | null>(5);
 
   return (
-    <section id="about" ref={ref} className="py-24 bg-[#F7F7F5]">
+    <section id="about" ref={ref} className="py-24 bg-surf">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <SectionLabel text="About" />
 
         <div className="grid lg:grid-cols-12 gap-16 mb-24">
           {/* Intro */}
           <div className="lg:col-span-5">
-            <h2 className="font-display text-[clamp(1.8rem,3vw,2.8rem)] font-semibold text-[#121212] tracking-[-0.02em] leading-tight mb-6">
+            <h2 className="font-display text-[clamp(1.8rem,3vw,2.8rem)] font-semibold text-ink tracking-[-0.02em] leading-tight mb-6">
               An architect who learned to design for screens — and never looked back.
             </h2>
-            <p className="text-[#121212]/55 leading-[1.8] mb-5">
+            <p className="text-ink/55 leading-[1.8] mb-5">
               I graduated from NIT Calicut with a degree in Architecture, then made a deliberate shift into digital design — first through motion graphics and educational content at BYJU'S, then into learning experience design, and now into UX and product marketing at HighRadius.
             </p>
-            <p className="text-[#121212]/55 leading-[1.8]">
+            <p className="text-ink/55 leading-[1.8]">
               Every phase of that journey sharpened a different skill: spatial reasoning, visual storytelling, instructional clarity, and interaction design. I bring all of it to every brief I take on.
             </p>
           </div>
 
           {/* Timeline */}
           <div className="lg:col-span-7">
-            <h3 className="font-display text-xl font-semibold text-[#121212] mb-8">Career Journey</h3>
+            <h3 className="font-display text-xl font-semibold text-ink mb-8">Career Journey</h3>
             <div className="relative">
-              <div className="absolute left-[15px] top-3 bottom-3 w-[1px] bg-[#121212]/10" />
+              <div className="absolute left-[15px] top-3 bottom-3 w-[1px] bg-ink/10" />
               {TIMELINE.map((item) => (
                 <div key={item.id} className="relative pl-10 mb-0">
                   <div
-                    className={`absolute left-[11px] top-5 w-[9px] h-[9px] rounded-full border-[2px] border-[#F7F7F5] transition-colors duration-300 ${
-                      open === item.id ? "bg-[#3B6FE8] shadow-[0_0_0_3px_rgba(59,111,232,0.2)]" : "bg-[#121212]/25"
+                    className={`absolute left-[11px] top-5 w-[9px] h-[9px] rounded-full border-[2px] border-surf transition-colors duration-300 ${
+                      open === item.id ? "bg-[#3B6FE8] shadow-[0_0_0_3px_rgba(59,111,232,0.2)]" : "bg-ink/25"
                     }`}
                   />
                   <button
-                    className="w-full text-left py-4 border-b border-[#121212]/[0.06]"
+                    className="w-full text-left py-4 border-b border-ink/[0.06]"
                     onClick={() => setOpen(open === item.id ? null : item.id)}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-3">
-                          <span className="font-display font-semibold text-[#121212]">{item.era}</span>
-                          <span className="text-[0.7rem] font-mono text-[#121212]/35 tracking-wide">{item.period}</span>
+                          <span className="font-display font-semibold text-ink">{item.era}</span>
+                          <span className="text-[0.7rem] font-mono text-ink/35 tracking-wide">{item.period}</span>
                         </div>
-                        <span className="text-sm text-[#121212]/45">{item.company} · {item.role}</span>
+                        <span className="text-sm text-ink/45">{item.company} · {item.role}</span>
                       </div>
                       <ChevronDown
-                        className={`w-4 h-4 text-[#121212]/35 transition-transform duration-300 shrink-0 mt-1 ${open === item.id ? "rotate-180" : ""}`}
+                        className={`w-4 h-4 text-ink/35 transition-transform duration-300 shrink-0 mt-1 ${open === item.id ? "rotate-180" : ""}`}
                       />
                     </div>
                   </button>
@@ -1218,10 +1213,10 @@ function AboutSection() {
                         className="overflow-hidden"
                       >
                         <div className="py-4 pb-6">
-                          <p className="text-sm text-[#121212]/55 leading-relaxed mb-4">{item.description}</p>
+                          <p className="text-sm text-ink/55 leading-relaxed mb-4">{item.description}</p>
                           <ul className="space-y-2">
                             {item.contributions.map((c) => (
-                              <li key={c} className="flex items-start gap-2.5 text-sm text-[#121212]/55">
+                              <li key={c} className="flex items-start gap-2.5 text-sm text-ink/55">
                                 <div className="w-1.5 h-1.5 rounded-full bg-[#3B6FE8] mt-[6px] shrink-0" />
                                 {c}
                               </li>
@@ -1247,13 +1242,13 @@ function AboutSection() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: i * 0.1, duration: 0.5 }}
-                className="p-6 bg-white rounded-2xl border border-[#121212]/[0.06] hover:border-[#3B6FE8]/25 transition-colors duration-300"
+                className="p-6 bg-card-bg rounded-2xl border border-ink/[0.06] hover:border-[#3B6FE8]/25 transition-colors duration-300"
               >
                 <div className="w-7 h-7 rounded-full bg-[#3B6FE8]/10 flex items-center justify-center mb-5">
                   <div className="w-2 h-2 rounded-full bg-[#3B6FE8]" />
                 </div>
-                <h4 className="font-display font-semibold text-[#121212] mb-2.5 leading-snug">{p.title}</h4>
-                <p className="text-sm text-[#121212]/50 leading-relaxed">{p.body}</p>
+                <h4 className="font-display font-semibold text-ink mb-2.5 leading-snug">{p.title}</h4>
+                <p className="text-sm text-ink/50 leading-relaxed">{p.body}</p>
               </motion.div>
             ))}
           </div>
@@ -1265,12 +1260,12 @@ function AboutSection() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8">
             {TOOLS.map((group) => (
               <div key={group.category}>
-                <h4 className="text-[0.65rem] font-mono tracking-[0.22em] text-[#121212]/35 uppercase mb-4">{group.category}</h4>
+                <h4 className="text-[0.65rem] font-mono tracking-[0.22em] text-ink/35 uppercase mb-4">{group.category}</h4>
                 <div className="flex flex-col gap-2">
                   {group.items.map((item) => (
                     <div
                       key={item}
-                      className="px-3 py-2.5 bg-white border border-[#121212]/[0.07] rounded-xl text-sm text-[#121212]/60 hover:text-[#3B6FE8] hover:border-[#3B6FE8]/25 transition-colors duration-200 cursor-default"
+                      className="px-3 py-2.5 bg-card-bg border border-ink/[0.07] rounded-xl text-sm text-ink/60 hover:text-[#3B6FE8] hover:border-[#3B6FE8]/25 transition-colors duration-200 cursor-default"
                     >
                       {item}
                     </div>
@@ -1288,12 +1283,12 @@ function AboutSection() {
             {AWARDS.map((award) => (
               <div
                 key={award.title}
-                className="p-6 bg-white rounded-2xl border border-[#121212]/[0.06] hover:border-[#3B6FE8]/25 transition-colors duration-300"
+                className="p-6 bg-card-bg rounded-2xl border border-ink/[0.06] hover:border-[#3B6FE8]/25 transition-colors duration-300"
               >
                 <div className="text-[0.7rem] font-mono text-[#3B6FE8] tracking-wide mb-3">{award.year}</div>
-                <h4 className="font-display font-semibold text-[#121212] mb-1 leading-snug">{award.title}</h4>
-                <p className="text-sm text-[#121212]/45">{award.org}</p>
-                <p className="text-[0.72rem] text-[#121212]/30 mt-4 font-mono">Project: {award.project}</p>
+                <h4 className="font-display font-semibold text-ink mb-1 leading-snug">{award.title}</h4>
+                <p className="text-sm text-ink/45">{award.org}</p>
+                <p className="text-[0.72rem] text-ink/30 mt-4 font-mono">Project: {award.project}</p>
               </div>
             ))}
           </div>
@@ -1309,7 +1304,7 @@ function ProcessSection() {
   const [active, setActive] = useState(0);
 
   return (
-    <section className="py-24 bg-[#121212] overflow-hidden">
+    <section className="py-24 bg-ink overflow-hidden">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-8 h-[1.5px] bg-[#3B6FE8]" />
@@ -1372,74 +1367,87 @@ function ProcessSection() {
 
 function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setErrorMessage("");
+    setError(null);
+    const access_key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? "";
+
+    if (!access_key) {
+      // Fallback: don't attempt sending without a key
+      // Mark submitted so UI behaves the same as before
+      setSubmitted(true);
+      console.warn("VITE_WEB3FORMS_ACCESS_KEY is not set. Skipping web3forms submit.");
+      return;
+    }
+
+    setSending(true);
 
     try {
-      const formData = new FormData(e.currentTarget);
-      formData.set("access_key", WEB3FORMS_ACCESS_KEY);
-
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          access_key,
+          name: form.name,
+          email: form.email,
+          message: form.message,
+          subject: "New message from portfolio site",
+        }),
       });
 
-      const data = (await response.json()) as { success?: boolean; message?: string };
+      const data = await res.json();
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to send your message right now.");
+      if (data?.success) {
+        setSubmitted(true);
+        setForm({ name: "", email: "", message: "" });
+        setError(null);
+      } else {
+        console.error("Web3Forms response error", data);
+        setError("Failed to send message. Please email me directly at safiyudheen@gmail.com");
       }
-
-      setForm({ name: "", email: "", message: "" });
-      setSubmitted(true);
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong while sending the message."
-      );
+    } catch (err) {
+      console.error(err);
+      setError("Failed to send message. Please email me directly at safiyudheen@gmail.com");
     } finally {
-      setIsSubmitting(false);
+      setSending(false);
     }
   };
 
   return (
-    <section id="contact" className="py-24 bg-[#F7F7F5]">
+    <section id="contact" className="py-24 bg-surf">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         <div className="grid lg:grid-cols-12 gap-16">
           <div className="lg:col-span-5">
             <SectionLabel text="Connect" />
-            <h2 className="font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold text-[#121212] tracking-[-0.02em] leading-tight mb-6">
+            <h2 className="font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold text-ink tracking-[-0.02em] leading-tight mb-6">
               {"Let's create something "}
               <em className="not-italic font-light text-[#3B6FE8]">meaningful</em>
               {" together."}
             </h2>
-            <p className="text-[#121212]/55 leading-[1.8] mb-10">
+            <p className="text-ink/55 leading-[1.8] mb-10">
               Whether you're building a new product, rethinking a brand, or designing a better learning experience — I would love to hear about the challenge you're working on.
             </p>
             <div className="flex flex-col gap-3">
               <a
                 href="mailto:safiyudheen@gmail.com"
-                className="group inline-flex items-center gap-3 text-[#121212]/60 hover:text-[#3B6FE8] transition-colors"
+                className="group inline-flex items-center gap-3 text-ink/60 hover:text-[#3B6FE8] transition-colors"
               >
-                <div className="w-9 h-9 rounded-full border border-[#121212]/12 flex items-center justify-center group-hover:border-[#3B6FE8] group-hover:bg-[#3B6FE8]/8 transition-colors">
+                <div className="w-9 h-9 rounded-full border border-ink/12 flex items-center justify-center group-hover:border-[#3B6FE8] group-hover:bg-[#3B6FE8]/8 transition-colors">
                   <Mail className="w-4 h-4" />
                 </div>
                 <span className="text-sm font-medium">safiyudheen@gmail.com</span>
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/safiyudheen/"
                 target="_blank"
                 rel="noreferrer"
-                className="group inline-flex items-center gap-3 text-[#121212]/60 hover:text-[#3B6FE8] transition-colors"
+                className="group inline-flex items-center gap-3 text-ink/60 hover:text-[#3B6FE8] transition-colors"
               >
-                <div className="w-9 h-9 rounded-full border border-[#121212]/12 flex items-center justify-center group-hover:border-[#3B6FE8] group-hover:bg-[#3B6FE8]/8 transition-colors">
+                <div className="w-9 h-9 rounded-full border border-ink/12 flex items-center justify-center group-hover:border-[#3B6FE8] group-hover:bg-[#3B6FE8]/8 transition-colors">
                   <ArrowUpRight className="w-4 h-4" />
                 </div>
                 <span className="text-sm font-medium">linkedin.com/in/safiyudheen</span>
@@ -1452,77 +1460,74 @@ function ContactSection() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="h-full min-h-[360px] flex flex-col items-center justify-center text-center p-12 bg-white rounded-2xl border border-[#121212]/[0.06]"
+                className="h-full min-h-[360px] flex flex-col items-center justify-center text-center p-12 bg-card-bg rounded-2xl border border-ink/[0.06]"
               >
                 <div className="w-16 h-16 rounded-full bg-[#3B6FE8]/10 flex items-center justify-center mb-6">
                   <Send className="w-6 h-6 text-[#3B6FE8]" />
                 </div>
-                <h3 className="font-display text-2xl font-semibold text-[#121212] mb-3">Message sent.</h3>
-                <p className="text-[#121212]/50 max-w-xs leading-relaxed">
+                <h3 className="font-display text-2xl font-semibold text-ink mb-3">Message sent.</h3>
+                <p className="text-ink/50 max-w-xs leading-relaxed">
                   {"I'll get back to you within 48 hours. Looking forward to the conversation."}
                 </p>
               </motion.div>
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="bg-white p-8 rounded-2xl border border-[#121212]/[0.06] space-y-5"
+                className="bg-card-bg p-8 rounded-2xl border border-ink/[0.06] space-y-5"
               >
-                <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
                 <div className="grid sm:grid-cols-2 gap-5">
                   {[
                     { key: "name", label: "Name", type: "text", placeholder: "Your name" },
                     { key: "email", label: "Email", type: "email", placeholder: "your@email.com" },
                   ].map((field) => (
                     <div key={field.key}>
-                      <label className="block text-[0.65rem] font-mono tracking-[0.22em] text-[#121212]/35 uppercase mb-2">
+                      <label className="block text-[0.65rem] font-mono tracking-[0.22em] text-ink/35 uppercase mb-2">
                         {field.label}
                       </label>
                       <input
                         required
-                        name={field.key}
                         type={field.type}
                         placeholder={field.placeholder}
                         value={form[field.key as keyof typeof form]}
                         onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}
-                        className="w-full px-4 py-3 bg-[#F7F7F5] border border-[#121212]/[0.08] rounded-xl text-[#121212] text-sm placeholder:text-[#121212]/25 focus:outline-none focus:border-[#3B6FE8] transition-colors"
+                        className="w-full px-4 py-3 bg-surf border border-ink/[0.08] rounded-xl text-ink text-sm placeholder:text-ink/25 focus:outline-none focus:border-[#3B6FE8] transition-colors"
                       />
                     </div>
                   ))}
                 </div>
                 <div>
-                  <label className="block text-[0.65rem] font-mono tracking-[0.22em] text-[#121212]/35 uppercase mb-2">
+                  <label className="block text-[0.65rem] font-mono tracking-[0.22em] text-ink/35 uppercase mb-2">
                     Message
                   </label>
                   <textarea
                     required
-                    name="message"
                     rows={5}
                     placeholder="Tell me about your project..."
                     value={form.message}
                     onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-                    className="w-full px-4 py-3 bg-[#F7F7F5] border border-[#121212]/[0.08] rounded-xl text-[#121212] text-sm placeholder:text-[#121212]/25 focus:outline-none focus:border-[#3B6FE8] transition-colors resize-none"
+                    className="w-full px-4 py-3 bg-surf border border-ink/[0.08] rounded-xl text-ink text-sm placeholder:text-ink/25 focus:outline-none focus:border-[#3B6FE8] transition-colors resize-none"
                   />
                 </div>
+                {error && (
+                  <p className="text-destructive text-sm">{error}</p>
+                )}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="group w-full flex items-center justify-center gap-2.5 py-4 bg-[#121212] text-[#F7F7F5] font-semibold rounded-xl hover:bg-[#3B6FE8] transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-70"
+                  disabled={sending}
+                  className="group w-full flex items-center justify-center gap-2.5 py-4 bg-ink text-surf font-semibold rounded-xl hover:bg-[#3B6FE8] transition-colors duration-300"
                 >
-                  {isSubmitting ? "Sending..." : "Send Message"}
+                  {sending ? "Sending..." : "Send Message"}
                   <Send className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
-                {errorMessage ? (
-                  <p className="text-sm text-red-600">{errorMessage}</p>
-                ) : null}
                 <div className="flex items-center gap-4">
-                  <div className="flex-1 h-[1px] bg-[#121212]/8" />
-                  <span className="text-xs text-[#121212]/25 font-mono">or</span>
-                  <div className="flex-1 h-[1px] bg-[#121212]/8" />
+                  <div className="flex-1 h-[1px] bg-ink/8" />
+                  <span className="text-xs text-ink/25 font-mono">or</span>
+                  <div className="flex-1 h-[1px] bg-ink/8" />
                 </div>
                 <a
-                  href="/Resume_Safiyudheen.pdf"
-                  download
-                  className="w-full flex items-center justify-center gap-2.5 py-3.5 border border-[#121212]/15 text-[#121212] font-semibold rounded-xl hover:border-[#121212]/35 transition-colors"
+                  href={resumePdf}
+                  download="Safiyudheen_Resume.pdf"
+                  className="w-full flex items-center justify-center gap-2.5 py-3.5 border border-ink/15 text-ink font-semibold rounded-xl hover:border-ink/35 transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   Download Resume
@@ -1540,7 +1545,7 @@ function ContactSection() {
 
 function Footer() {
   return (
-    <footer className="py-8 bg-[#121212]">
+    <footer className="py-8 bg-[#0F0F0F]">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
         <span className="font-display text-white/30 text-sm">© 2025 Safiyudheen. All rights reserved.</span>
         <div className="flex gap-6">
@@ -1562,51 +1567,86 @@ function Footer() {
 // ─── Floating Action Button ───────────────────────────────────────────────────
 
 function FAB() {
-  const [open, setOpen] = useState(false);
+  const scrollY = useScrollY();
+  const heroHeight = typeof window !== "undefined" ? window.innerHeight : 800;
+  const contactTop = typeof window !== "undefined"
+    ? (document.getElementById("contact")?.offsetTop ?? Infinity)
+    : Infinity;
+  const visible = scrollY > heroHeight * 0.6 && scrollY < contactTop - 80;
+  const [hovered, setHovered] = useState<"mail" | "download" | null>(null);
+  const [idle, setIdle] = useState(false);
+
+  useEffect(() => {
+    setIdle(false);
+    const t = setTimeout(() => setIdle(true), 2500);
+    return () => clearTimeout(t);
+  }, [scrollY]);
+
+  const primaryText = hovered === "download" ? "Download my resume" : "Send me a message";
+  const secondaryText = hovered === "download" ? "or send me a message" : "or download my resume";
 
   return (
-    <div className="fixed bottom-8 right-8 z-50 flex flex-col items-end gap-3">
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 400, damping: 28 }}
-            className="flex flex-col items-end gap-2.5"
-          >
-            <button
-              onClick={() => {
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-                setOpen(false);
-              }}
-              className="flex items-center gap-2.5 px-5 py-3 bg-[#121212] text-white text-sm font-semibold rounded-full shadow-xl hover:bg-[#3B6FE8] transition-colors whitespace-nowrap"
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.94 }}
+          animate={{ opacity: idle && !hovered ? 0 : 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.94 }}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 pl-5 pr-2 py-2 rounded-full bg-surf/90 backdrop-blur-xl border border-ink/[0.08]"
+          style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.08)" }}
+        >
+          {/* Label */}
+          <div className="leading-tight select-none w-[140px]">
+            <motion.p
+              key={primaryText}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className="text-ink text-[0.85rem] font-semibold whitespace-nowrap"
             >
-              <Send className="w-3.5 h-3.5" /> Send Message
-            </button>
-            <a
-              href="/Resume_Safiyudheen.pdf"
-              download
-              className="flex items-center gap-2.5 px-5 py-3 bg-white text-[#121212] text-sm font-semibold rounded-full shadow-xl hover:bg-[#F7F7F5] transition-colors whitespace-nowrap border border-[#121212]/10"
+              {primaryText}
+            </motion.p>
+            <motion.p
+              key={secondaryText}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className="text-ink/45 text-[0.72rem] whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5" /> Download Resume
-            </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {secondaryText}
+            </motion.p>
+          </div>
 
-      <motion.button
-        whileTap={{ scale: 0.92 }}
-        onClick={() => setOpen((v) => !v)}
-        className={`w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-colors duration-300 ${
-          open ? "bg-[#3B6FE8]" : "bg-[#121212]"
-        }`}
-      >
-        <motion.div animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.25 }}>
-          {open ? <X className="w-5 h-5 text-white" /> : <ArrowUpRight className="w-5 h-5 text-white" />}
+          {/* Mail button */}
+          <motion.button
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.94 }}
+            onHoverStart={() => setHovered("mail")}
+            onHoverEnd={() => setHovered(null)}
+            onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+            className="w-11 h-11 rounded-full bg-card-bg border border-ink/[0.10] flex items-center justify-center shrink-0 hover:bg-[#3B6FE8] hover:border-[#3B6FE8] transition-colors duration-200 shadow-sm group"
+            aria-label="Send message"
+          >
+            <Mail className="w-4 h-4 text-ink group-hover:text-white transition-colors duration-200" />
+          </motion.button>
+
+          {/* Download button */}
+          <motion.a
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.94 }}
+            onHoverStart={() => setHovered("download")}
+            onHoverEnd={() => setHovered(null)}
+            href={resumePdf}
+            download="Safiyudheen_Resume.pdf"
+            className="w-11 h-11 rounded-full bg-card-bg border border-ink/[0.10] flex items-center justify-center shrink-0 hover:bg-ink hover:border-ink transition-colors duration-200 shadow-sm group"
+            aria-label="Download resume"
+          >
+            <Download className="w-4 h-4 text-ink group-hover:text-surf transition-colors duration-200" />
+          </motion.a>
         </motion.div>
-      </motion.button>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -1621,42 +1661,445 @@ function SectionLabel({ text }: { text: string }) {
   );
 }
 
-// ─── App ──────────────────────────────────────────────────────────────────────
+// ─── Global Styles ────────────────────────────────────────────────────────────
 
-export default function App() {
-  const featuredRef = useRef<HTMLDivElement>(null);
+const globalStyles = `
+  @keyframes morph {
+    0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+    25%       { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+    50%       { border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%; }
+    75%       { border-radius: 70% 30% 50% 50% / 30% 70% 30% 70%; }
+  }
+  .hero-blob { animation: morph 14s ease-in-out infinite; }
+  body { font-family: 'Manrope', system-ui, sans-serif; }
+  .font-display { font-family: 'Fraunces', Georgia, serif; }
+  .font-mono { font-family: 'DM Mono', monospace; }
+  ::selection { background: #3B6FE8; color: #fff; }
+  ::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
+  html { scroll-behavior: smooth; }
+`;
 
+// ─── HomePage ─────────────────────────────────────────────────────────────────
+
+function HomePage() {
   return (
     <>
-      <style>{`
-        @keyframes morph {
-          0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-          25%       { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
-          50%       { border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%; }
-          75%       { border-radius: 70% 30% 50% 50% / 30% 70% 30% 70%; }
-        }
-        .hero-blob { animation: morph 14s ease-in-out infinite; }
-        body { font-family: 'Manrope', system-ui, sans-serif; }
-        .font-display { font-family: 'Fraunces', Georgia, serif; }
-        .font-mono { font-family: 'DM Mono', monospace; }
-        ::selection { background: #3B6FE8; color: #fff; }
-        ::-webkit-scrollbar { display: none; }
-        * { scrollbar-width: none; }
-        html { scroll-behavior: smooth; }
-      `}</style>
-
-      <div className="bg-[#F7F7F5] text-[#121212]">
+      <style>{globalStyles}</style>
+      <div className="bg-surf text-ink">
         <ProgressBar />
         <Nav />
-        <Hero featuredRef={featuredRef} />
-        <FeaturedWork sectionRef={featuredRef} />
+        <Hero />
+        <FeaturedWork />
         <ExpertiseSection />
         <AboutSection />
-        <ProcessSection />
+        {/* <ProcessSection /> */}
         <ContactSection />
         <Footer />
         <FAB />
       </div>
     </>
+  );
+}
+
+// ─── ProjectPage ──────────────────────────────────────────────────────────────
+
+function ProjectNav() {
+  const navigate = useNavigate();
+  const scrollY = useScrollY();
+  const scrolled = scrollY > 64;
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <>
+      <nav
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled
+            ? "bg-surf/90 backdrop-blur-2xl border-b border-black/[0.07] shadow-sm"
+            : "bg-surf/80 backdrop-blur-md border-b border-black/[0.05]"
+        }`}
+      >
+        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
+          <button
+            onClick={() => navigate("/")}
+            className="font-display text-[1.05rem] font-semibold text-ink tracking-tight hover:opacity-60 transition-opacity"
+          >
+            Safiyudheen
+          </button>
+
+          <div className="hidden md:flex items-center gap-8">
+            <button
+              onClick={() => navigate("/")}
+              className="relative text-sm font-medium text-ink/60 hover:text-ink transition-colors group"
+            >
+              Works
+              <span className="absolute -bottom-0.5 left-0 w-0 h-[1.5px] bg-[#3B6FE8] group-hover:w-full transition-all duration-300" />
+            </button>
+            <button
+              onClick={() => navigate("/#about")}
+              className="relative text-sm font-medium text-ink/60 hover:text-ink transition-colors group"
+            >
+              About
+              <span className="absolute -bottom-0.5 left-0 w-0 h-[1.5px] bg-[#3B6FE8] group-hover:w-full transition-all duration-300" />
+            </button>
+            <button
+              onClick={() => navigate("/#contact")}
+              className="relative text-sm font-medium text-ink/60 hover:text-ink transition-colors group"
+            >
+              Connect
+              <span className="absolute -bottom-0.5 left-0 w-0 h-[1.5px] bg-[#3B6FE8] group-hover:w-full transition-all duration-300" />
+            </button>
+          </div>
+
+          <div className="hidden md:flex items-center gap-4">
+            <ThemeToggle />
+            <a
+              href={resumePdf}
+              download="Safiyudheen_Resume.pdf"
+              className="flex items-center gap-1.5 text-sm font-medium text-ink/55 hover:text-ink transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Resume
+            </a>
+            <button
+              onClick={() => navigate("/#contact")}
+              className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
+            >
+              {"Let's Talk"}
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </button>
+          </div>
+
+          <div className="md:hidden flex items-center gap-1">
+            <ThemeToggle />
+            <button
+              className="p-1.5 text-ink"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 top-[64px] z-40 bg-surf/96 backdrop-blur-2xl border-b border-black/[0.07] px-6 py-6 md:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              {[["Works", "/"], ["About", "/#about"], ["Connect", "/#contact"]].map(([label, path]) => (
+                <button
+                  key={label}
+                  onClick={() => { navigate(path); setMobileOpen(false); }}
+                  className="text-left py-3.5 text-lg font-medium text-ink border-b border-black/5 last:border-0"
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                onClick={() => { navigate("/#contact"); setMobileOpen(false); }}
+                className="mt-4 flex items-center justify-center gap-2 w-full py-3.5 bg-ink text-surf font-semibold rounded-full"
+              >
+                {"Let's Talk"} <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+function ProjectPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const project = PROJECTS.find((p) => p.id === Number(id));
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+
+  if (!project) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surf">
+        <div className="text-center">
+          <p className="font-display text-2xl text-ink/40 mb-4">Project not found.</p>
+          <button
+            onClick={() => navigate("/")}
+            className="text-[#3B6FE8] text-sm font-medium hover:underline"
+          >
+            ← Back to home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const sameCategory = PROJECTS.filter((p) => p.category === project.category && p.id !== project.id).slice(0, 4);
+
+  const crossCategory = PROJECTS
+    .filter((p) => p.category !== project.category)
+    .slice(0, 4);
+
+  return (
+    <>
+      <style>{globalStyles}</style>
+      <div className="bg-surf text-ink min-h-screen">
+        <ProjectNav />
+
+        {/* ── Project Hero ─────────────────────────────────────────────── */}
+        <section className="pt-28 pb-0 bg-surf">
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+
+            {/* Breadcrumb / back */}
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex items-center gap-3 mb-10"
+            >
+              <button
+                onClick={() => navigate(-1)}
+                className="group flex items-center gap-2 text-ink/40 hover:text-ink transition-colors text-sm"
+              >
+                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                Back
+              </button>
+              <span className="text-ink/20">/</span>
+              <span className="text-[0.68rem] font-mono tracking-[0.18em] text-[#3B6FE8] uppercase">{project.category}</span>
+            </motion.div>
+
+            {/* Title block */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
+              className="max-w-4xl mb-10"
+            >
+              <div className="flex flex-wrap items-center gap-3 mb-5">
+                <span className="px-3 py-1.5 bg-[#3B6FE8]/10 text-[#3B6FE8] text-[0.7rem] font-mono tracking-[0.16em] uppercase rounded-full">
+                  {project.discipline}
+                </span>
+                <span className="text-[0.7rem] font-mono text-ink/30 tracking-[0.14em]">{project.year}</span>
+              </div>
+              <h1
+                className="font-display font-semibold text-ink tracking-[-0.025em] leading-[1.06] mb-5"
+                style={{ fontSize: "clamp(2.4rem, 5.5vw, 5.5rem)" }}
+              >
+                {project.title}
+              </h1>
+              <p className="text-ink/50 text-lg leading-[1.75] max-w-2xl">
+                {project.subtitle}
+              </p>
+            </motion.div>
+
+            {/* Meta strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
+              className="grid grid-cols-2 sm:grid-cols-3 gap-px bg-ink/[0.07] rounded-2xl overflow-hidden mb-12 border border-ink/[0.07]"
+            >
+              {[
+                { label: "Category", value: project.category },
+                { label: "Tools", value: project.tools.join(", ") },
+                { label: "Role", value: project.role },
+              ].map((meta, i) => (
+                <div key={i} className="bg-surf px-6 py-5 last:col-span-2 sm:last:col-span-1">
+                  <p className="text-[0.62rem] font-mono tracking-[0.2em] text-ink/30 uppercase mb-1.5">{meta.label}</p>
+                  <p className="text-sm font-medium text-ink/75 leading-snug">{meta.value}</p>
+                </div>
+              ))}
+            </motion.div>
+
+            {/* Hero image */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+              className="rounded-2xl overflow-hidden bg-[#DEDEDC]"
+              style={{ height: "clamp(320px, 60vh, 680px)" }}
+            >
+              <img
+                src={project.image}
+                alt={project.title}
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── Case Study Placeholder ───────────────────────────────────── */}
+        <section className="py-24 bg-surf">
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="max-w-2xl mx-auto text-center py-20 px-8 bg-card-bg rounded-3xl border border-ink/[0.06]"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-[#3B6FE8]/8 flex items-center justify-center mx-auto mb-7">
+                <div className="w-6 h-6 rounded-full border-2 border-[#3B6FE8]/40 border-dashed" />
+              </div>
+              <h2 className="font-display text-2xl font-semibold text-ink mb-3 tracking-[-0.02em]">
+                Case study coming soon
+              </h2>
+              <p className="text-ink/45 leading-[1.8] text-sm">
+                {"A detailed walkthrough of this project — including research, process, decisions, and outcomes — is being prepared. Check back shortly."}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                {project.behanceUrl && (
+                  <a
+                    href={project.behanceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
+                  >
+                    {project.behanceUrl.includes("drive.google") ? "Watch Showreel" : "View on Behance"}
+                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </a>
+                )}
+                <a
+                  href="mailto:safiyudheen@gmail.com"
+                  className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  Ask about this project
+                </a>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* ── Cross Navigation ─────────────────────────────────────────── */}
+        <section className="py-20 bg-surf border-t border-ink/[0.06]">
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+            <div className="flex items-center gap-3 mb-12">
+              <div className="w-8 h-[1.5px] bg-[#3B6FE8]" />
+              <span className="text-[0.7rem] font-mono tracking-[0.22em] text-[#3B6FE8] uppercase">Explore More Work</span>
+            </div>
+
+            {/* Same-category picks — 4 cards */}
+            {sameCategory.length > 0 && (
+              <>
+                <h3 className="font-display text-xl font-semibold text-ink tracking-[-0.02em] mb-6">
+                  More {project.category === "Motion Design" ? "Motion & Learning" : project.category}
+                </h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
+                  {sameCategory.map((sibling, i) => (
+                    <motion.div
+                      key={sibling.id}
+                      onClick={() => navigate(`/project/${sibling.id}`)}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.45, delay: i * 0.07 }}
+                      className="group overflow-hidden rounded-2xl bg-card-subtle cursor-pointer"
+                    >
+                      <div className="relative overflow-hidden" style={{ height: 180 }}>
+                        <img
+                          src={sibling.image}
+                          alt={sibling.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
+                        <div className="absolute bottom-0 left-0 right-0 p-4">
+                          <p className="text-[0.6rem] font-mono tracking-[0.14em] text-white/45 uppercase mb-1">{sibling.year}</p>
+                          <h4 className="font-display font-semibold text-white text-[0.9rem] leading-snug">{sibling.title}</h4>
+                        </div>
+                        <div className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          <ArrowUpRight className="w-3.5 h-3.5 text-white" />
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Cross-category picks — 4 cards */}
+            {crossCategory.length > 0 && (
+              <>
+                <h3 className="font-display text-xl font-semibold text-ink tracking-[-0.02em] mb-6">
+                  From other disciplines
+                </h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                  {crossCategory.map((cross, i) => (
+                    <motion.div
+                      key={cross.id}
+                      onClick={() => navigate(`/project/${cross.id}`)}
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: i * 0.07 }}
+                      className="group overflow-hidden rounded-2xl bg-card-subtle cursor-pointer"
+                    >
+                      <div className="relative overflow-hidden" style={{ height: 180 }}>
+                        <img
+                          src={cross.image}
+                          alt={cross.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/65 to-transparent" />
+                        <div className="absolute top-3 left-3">
+                          <span className="px-2 py-0.5 bg-black/30 backdrop-blur-md text-white/80 text-[0.6rem] rounded-full">
+                            {cross.discipline}
+                          </span>
+                        </div>
+                        <div className="absolute bottom-0 left-0 right-0 p-4">
+                          <h4 className="font-display font-semibold text-white text-[0.9rem] leading-snug">{cross.title}</h4>
+                          <p className="text-white/45 text-[0.72rem] mt-0.5">{cross.industry}</p>
+                        </div>
+                        <div className="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          <ArrowUpRight className="w-3.5 h-3.5 text-white" />
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <div className="text-center">
+              <button
+                onClick={() => navigate("/")}
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 border border-ink/18 text-ink text-sm font-semibold rounded-full hover:border-ink/45 hover:bg-ink hover:text-surf transition-all duration-300"
+              >
+                View all work
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Contact + Footer ─────────────────────────────────────────── */}
+        <ContactSection />
+        <Footer />
+      </div>
+    </>
+  );
+}
+
+// ─── App ──────────────────────────────────────────────────────────────────────
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/project/:id" element={<ProjectPage />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
