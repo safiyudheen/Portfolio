@@ -529,10 +529,10 @@ const PHILOSOPHY = [
 
 const TOOLS = [
   { category: "Design", items: ["Figma", "Adobe Illustrator", "Adobe Photoshop", "Adobe InDesign"] },
+  { category: "AI", items: ["Claude Design", "Gemini", "Figma Make", "AI Video Generation"] },
   { category: "Motion", items: ["After Effects", "Premiere Pro", "Articulate Storyline", "Lumion"] },
   { category: "LMS & LX", items: ["Cluso", "Skilljar", "Articulate 360", "HTML / CSS"] },
   { category: "Architecture", items: ["AutoCAD", "Autodesk Revit", "SketchUp", "Lumion"] },
-  { category: "AI", items: ["AI Video Generation", "Generative AI Prompting", "Midjourney", "GitHub Copilot"] },
 ];
 
 const AWARDS = [
@@ -878,7 +878,7 @@ function Hero() {
 
             {/* Sub-copy */}
             <p className="text-[0.93rem] text-ink/50 max-w-[440px] leading-[1.85] mb-9">
-              Architect turned UX Designer. Spatial thinking, motion craft, and learning design — Senior UX Designer at HighRadius, Hyderabad.
+              Architect turned UX Designer. Spatial thinking, motion craft, learning design, and AI-augmented workflows — Senior UX Designer at HighRadius, Hyderabad.
             </p>
 
             {/* CTAs */}
@@ -1547,7 +1547,7 @@ function Footer() {
   return (
     <footer className="py-8 bg-[#0F0F0F]">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <span className="font-display text-white/30 text-sm">© 2025 Safiyudheen. All rights reserved.</span>
+        <span className="font-display text-white/30 text-sm">© 2026 Safiyudheen. All rights reserved.</span>
         <div className="flex gap-6">
           {["Works", "About", "Connect"].map((link) => (
             <button
