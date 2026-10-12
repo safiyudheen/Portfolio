@@ -1,7 +1,10 @@
+import image_ChatGPT_Image_Aug_16__2026__11_29_52_PM_1 from '@/imports/ChatGPT_Image_Aug_16__2026__11_29_52_PM_1.png'
+import image_ChatGPT_Image_Aug_16__2026__08_32_29_PM_1__1_ from '@/imports/ChatGPT_Image_Aug_16__2026__08_32_29_PM_1__1_.png'
 import { useState, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, useParams } from "react-router";
 import grabgoImg from "@/imports/grabgo.jpg";
-import resumePdf from "@/imports/Safiyudheen_Resume-2.pdf";
+import grubgoThumbnail from "@/imports/ChatGPT_Image_Aug_16__2026__08_32_29_PM_1.png";
+const resumePdf = `${import.meta.env.BASE_URL}Resume_Safiyudheen.pdf`;
 import { motion, AnimatePresence } from "motion/react";
 import {
   ArrowRight,
@@ -17,6 +20,12 @@ import {
   Moon,
 } from "lucide-react";
 import { createContext, useContext, type ReactNode } from "react";
+import { GrubGoCaseStudyContent } from "./GrubGoCaseStudy";
+import { NxtBankCaseStudyContent } from "./NxtBankCaseStudy";
+import { RubBankCaseStudyContent } from "./RubBankCaseStudy";
+import imgRubBankCover from "@/imports/Frame_20528__1_.png";
+import imgRubBankCoverMobile from "@/imports/Frame_20559.png";
+import imgGrubGoDesktopCover from "@/imports/ChatGPT_Image_Aug_16__2026__11_29_52_PM_1__1_.png";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 
@@ -34,7 +43,7 @@ function ThemeProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return true;
     const stored = localStorage.getItem("theme");
     if (stored) return stored === "dark";
-    return true; // default to dark mode
+    return true;
   });
 
   useEffect(() => {
@@ -58,7 +67,7 @@ function ThemeProvider({ children }: { children: ReactNode }) {
 
 // ─── Types & Data ──────────────────────────────────────────────────────────────
 
-const DISC_CATEGORIES = ["Product Design", "Marketing & Branding", "Motion Design", "Architecture"] as const;
+const DISC_CATEGORIES = ["Product Design", "Marketing & Branding", "Motion Graphics", "Architecture"] as const;
 const TABS = ["Featured Projects", ...DISC_CATEGORIES] as const;
 type DisciplineCategory = typeof DISC_CATEGORIES[number];
 type Tab = typeof TABS[number];
@@ -76,6 +85,7 @@ interface Project {
   featured: boolean;
   featuredSpan: "large" | "medium";
   image: string;
+  imagePosition?: string;
   tags: string[];
   tools: string[];
   behanceUrl?: string;
@@ -97,7 +107,8 @@ const PROJECTS: Project[] = [
     category: "Product Design",
     featured: true,
     featuredSpan: "large",
-    image: grabgoImg,
+    image: grubgoThumbnail,
+    imagePosition: "right center",
     tags: ["Case Study", "UX Research", "Prototyping", "Figma"],
     tools: ["Figma", "FigJam", "Maze"],
     behanceUrl: "https://www.behance.net/gallery/167162795/UI-UX-Case-Study-FoodTruck-App",
@@ -170,8 +181,25 @@ const PROJECTS: Project[] = [
     tools: ["Figma", "Adobe Photoshop"],
     behanceUrl: "https://www.behance.net/gallery/170237151/Puffy-Website-Redesign",
   },
+  {
+    id: 17,
+    title: "Willow — EdTech Learning Suite",
+    subtitle: "Three interconnected learning experience prototypes: gamified testing, micro-learning flashcards, and AI-powered tutoring.",
+    industry: "Education Technology",
+    discipline: "Learning Experience Design",
+    role: "UX / LX Designer",
+    year: "2023",
+    outcome: "Three fully interactive Figma prototypes covering quiz, flashcard and AI tutor flows",
+    category: "Product Design",
+    featured: true,
+    featuredSpan: "medium",
+    image: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=800&h=560&fit=crop&auto=format",
+    tags: ["EdTech", "Gamification", "AI Interface", "Micro-Learning", "UX Prototype"],
+    tools: ["Figma", "FigJam", "Protopie"],
+    behanceUrl: "https://www.behance.net/gallery/172803993/Willow-Know-Challenge-Online-Test-Platform",
+  },
 
-  // ── Marketing & Branding (6) ─────────────────────────────────────────────────
+  // ── Marketing & Branding ──────────────────────────────────────────────────────
   {
     id: 7,
     title: "Craft Peedika",
@@ -275,7 +303,7 @@ const PROJECTS: Project[] = [
     behanceUrl: "https://www.behance.net/gallery/168391995/BROCHURE-DAP-NIT-Calicut",
   },
 
-  // ── Motion Design / Motion & Learning (6) ────────────────────────────────────
+  // ── Motion Graphics ───────────────────────────────────────────────────────────
   {
     id: 13,
     title: "Tynker Explainer Video",
@@ -285,64 +313,13 @@ const PROJECTS: Project[] = [
     role: "Motion Designer at BYJU'S",
     year: "2022",
     outcome: "Produced end-to-end — storyboard, animation, sound coordination and QC",
-    category: "Motion Design",
+    category: "Motion Graphics",
     featured: false,
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1741894785509-d87c84bdc275?w=800&h=560&fit=crop&auto=format",
     tags: ["2D Animation", "After Effects", "EdTech"],
     tools: ["After Effects", "Illustrator", "Premiere Pro"],
     behanceUrl: "https://www.behance.net/gallery/170741263/TYNKER-Explainer-Video",
-  },
-  {
-    id: 14,
-    title: "Willow — Know Challenge",
-    subtitle: "Test platform UI for gamified general knowledge challenges.",
-    industry: "Education Technology",
-    discipline: "Learning Experience Design",
-    role: "UX / LX Designer",
-    year: "2023",
-    outcome: "Fully interactive prototype with onboarding, quiz and results flows",
-    category: "Motion Design",
-    featured: true,
-    featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=800&h=560&fit=crop&auto=format",
-    tags: ["EdTech", "Gamification", "UX Prototype"],
-    tools: ["Figma", "FigJam", "Protopie"],
-    behanceUrl: "https://www.behance.net/gallery/172803993/Willow-Know-Challenge-Online-Test-Platform",
-  },
-  {
-    id: 15,
-    title: "Willow — Learn with Cards",
-    subtitle: "Swipeable card-based learning prototype for bite-sized topic mastery.",
-    industry: "Education Technology",
-    discipline: "Learning Experience Design",
-    role: "UX / LX Designer",
-    year: "2023",
-    outcome: "Interactive prototype exploring micro-learning via card mechanics",
-    category: "Motion Design",
-    featured: false,
-    featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=800&h=560&fit=crop&auto=format",
-    tags: ["Micro-Learning", "Interactive", "Figma"],
-    tools: ["Figma", "Protopie"],
-    behanceUrl: "https://www.behance.net/gallery/172803471/Willow-Learn-with-Flash-Card-UI",
-  },
-  {
-    id: 16,
-    title: "Willow — AI Tutor Chatbot",
-    subtitle: "Conversational AI tutor interface for subject-specific learning dialogues.",
-    industry: "Education Technology",
-    discipline: "AI Interface Design",
-    role: "UX Designer",
-    year: "2023",
-    outcome: "Chat interface designed for AI-powered maths and science tutoring",
-    category: "Motion Design",
-    featured: false,
-    featuredSpan: "medium",
-    image: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800&h=560&fit=crop&auto=format",
-    tags: ["AI Interface", "Chatbot UX", "EdTech"],
-    tools: ["Figma", "FigJam"],
-    behanceUrl: "https://www.behance.net/gallery/172810349/Willow-AI-Tutor-Chatbot-Interface",
   },
   {
     id: 25,
@@ -353,7 +330,7 @@ const PROJECTS: Project[] = [
     role: "Creative Associate & Senior Graphic Designer",
     year: "2021–2024",
     outcome: "End-to-end motion work — 2D animation, explainer videos, LMS content and brand motion across two companies",
-    category: "Motion Design",
+    category: "Motion Graphics",
     featured: true,
     featuredSpan: "medium",
     image: "https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=560&fit=crop&auto=format",
@@ -529,9 +506,9 @@ const PHILOSOPHY = [
 
 const TOOLS = [
   { category: "Design", items: ["Figma", "Adobe Illustrator", "Adobe Photoshop", "Adobe InDesign"] },
-  { category: "AI", items: ["Claude Design", "Gemini", "Figma Make", "AI Video Generation"] },
-  { category: "Motion", items: ["After Effects", "Premiere Pro", "Articulate Storyline", "Lumion"] },
-  { category: "LMS & LX", items: ["Cluso", "Skilljar", "Articulate 360", "HTML / CSS"] },
+  { category: "AI", items: ["Claude Design", "Gemini", "Figma Make", "ElevenLabs"] },
+  { category: "Motion", items: ["After Effects", "Premiere Pro", "Synthesia", "Lumion"] },
+  { category: "LMS & LX", items: ["Cluso", "Skilljar", "Articulate Storyline", "HTML / CSS"] },
   { category: "Architecture", items: ["AutoCAD", "Autodesk Revit", "SketchUp", "Lumion"] },
 ];
 
@@ -780,8 +757,6 @@ function HeroProjectStack() {
             onClick={() => {
               if (!isActive) {
                 setActive(i);
-              } else if (project.behanceUrl) {
-                window.open(project.behanceUrl, "_blank", "noreferrer");
               } else {
                 navigate(`/project/${project.id}`);
               }
@@ -793,6 +768,7 @@ function HeroProjectStack() {
               src={project.image}
               alt={project.title}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+              style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
 
@@ -878,7 +854,7 @@ function Hero() {
 
             {/* Sub-copy */}
             <p className="text-[0.93rem] text-ink/50 max-w-[440px] leading-[1.85] mb-9">
-              Architect turned UX Designer. Spatial thinking, motion craft, learning design, and AI-augmented workflows — Senior UX Designer at HighRadius, Hyderabad.
+              Architect turned UX Designer. Spatial thinking, motion craft, learning design, and AI-augmented workflows — Senior UX Designer at HighRadius, Hyderabad
             </p>
 
             {/* CTAs */}
@@ -990,9 +966,12 @@ function ExpertiseSection() {
   const navigate = useNavigate();
   const [active, setActive] = useState<Tab>("Featured Projects");
 
+  const FRESH_NOW_IDS = [8, 9, 10];
   const filtered =
     active === "Featured Projects"
       ? FEATURED_PROJECTS
+      : active === "Motion Graphics"
+      ? PROJECTS.filter((p) => p.category === "Motion Graphics" || FRESH_NOW_IDS.includes(p.id))
       : PROJECTS.filter((p) => p.category === active);
 
   return (
@@ -1004,7 +983,7 @@ function ExpertiseSection() {
             {/* Title row */}
             <div className="flex flex-col gap-0.5">
               <h2 className="font-display text-[clamp(1.8rem,3.5vw,3rem)] font-semibold text-ink tracking-[-0.02em] leading-tight whitespace-nowrap">
-                {active === "Motion Design" ? "Motion & Learning" : active}
+                {active}
               </h2>
               <p className="text-ink/40 text-xs">
                 {filtered.length} project{filtered.length !== 1 ? "s" : ""}
@@ -1024,7 +1003,7 @@ function ExpertiseSection() {
                       : "bg-transparent text-ink/55 border-ink/15 hover:border-ink/40 hover:text-ink"
                   }`}
                 >
-                  {tab === "Motion Design" ? "Motion & Learning" : tab}
+                  {tab}
                 </button>
               ))}
             </div>
@@ -1044,7 +1023,7 @@ function ExpertiseSection() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3, delay: i * 0.05 }}
-                onClick={() => project.behanceUrl ? window.open(project.behanceUrl, "_blank", "noreferrer") : navigate(`/project/${project.id}`)}
+                onClick={() => navigate(`/project/${project.id}`)}
                 className="group shrink-0 w-[72vw] max-w-[280px] snap-start overflow-hidden rounded-2xl bg-card-subtle cursor-pointer"
               >
                 <div className="relative overflow-hidden" style={{ height: "200px" }}>
@@ -1084,7 +1063,7 @@ function ExpertiseSection() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.35, delay: i * 0.06 }}
-                onClick={() => project.behanceUrl ? window.open(project.behanceUrl, "_blank", "noreferrer") : navigate(`/project/${project.id}`)}
+                onClick={() => navigate(`/project/${project.id}`)}
                 className="group overflow-hidden rounded-2xl bg-card-subtle cursor-pointer"
               >
                 <div className="relative overflow-hidden" style={{ height: "220px" }}>
@@ -1274,6 +1253,9 @@ function AboutSection() {
               </div>
             ))}
           </div>
+          <p className="mt-8 text-sm text-ink/45 leading-relaxed max-w-2xl">
+            Actively integrate Claude, Gemini, and Figma Make into my design workflow — cut early-stage design iteration time by ~40% at HighRadius.
+          </p>
         </div>
 
         {/* Awards */}
@@ -1367,54 +1349,11 @@ function ProcessSection() {
 
 function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    const access_key = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY ?? "";
-
-    if (!access_key) {
-      // Fallback: don't attempt sending without a key
-      // Mark submitted so UI behaves the same as before
-      setSubmitted(true);
-      console.warn("VITE_WEB3FORMS_ACCESS_KEY is not set. Skipping web3forms submit.");
-      return;
-    }
-
-    setSending(true);
-
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          access_key,
-          name: form.name,
-          email: form.email,
-          message: form.message,
-          subject: "New message from portfolio site",
-        }),
-      });
-
-      const data = await res.json();
-
-      if (data?.success) {
-        setSubmitted(true);
-        setForm({ name: "", email: "", message: "" });
-        setError(null);
-      } else {
-        console.error("Web3Forms response error", data);
-        setError("Failed to send message. Please email me directly at safiyudheen@gmail.com");
-      }
-    } catch (err) {
-      console.error(err);
-      setError("Failed to send message. Please email me directly at safiyudheen@gmail.com");
-    } finally {
-      setSending(false);
-    }
+    setSubmitted(true);
   };
 
   return (
@@ -1472,7 +1411,30 @@ function ContactSection() {
               </motion.div>
             ) : (
               <form
-                onSubmit={handleSubmit}
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const data = new FormData();
+                  data.append("access_key", "9e0e2d4b-2f63-4b80-aeda-5d7ef151535d");
+                  data.append("subject", "New portfolio enquiry from " + form.name);
+                  data.append("from_name", form.name);
+                  data.append("name", form.name);
+                  data.append("email", form.email);
+                  data.append("message", form.message);
+                  data.append("botcheck", "");
+                  try {
+                    const res = await fetch("https://api.web3forms.com/submit", {
+                      method: "POST",
+                      body: data,
+                    });
+                    const json = await res.json();
+                    if (json.success) {
+                      setSubmitted(true);
+                      setForm({ name: "", email: "", message: "" });
+                    }
+                  } catch {
+                    /* network error — silently ignore, button re-enables */
+                  }
+                }}
                 className="bg-card-bg p-8 rounded-2xl border border-ink/[0.06] space-y-5"
               >
                 <div className="grid sm:grid-cols-2 gap-5">
@@ -1508,15 +1470,11 @@ function ContactSection() {
                     className="w-full px-4 py-3 bg-surf border border-ink/[0.08] rounded-xl text-ink text-sm placeholder:text-ink/25 focus:outline-none focus:border-[#3B6FE8] transition-colors resize-none"
                   />
                 </div>
-                {error && (
-                  <p className="text-destructive text-sm">{error}</p>
-                )}
                 <button
                   type="submit"
-                  disabled={sending}
                   className="group w-full flex items-center justify-center gap-2.5 py-4 bg-ink text-surf font-semibold rounded-xl hover:bg-[#3B6FE8] transition-colors duration-300"
                 >
-                  {sending ? "Sending..." : "Send Message"}
+                  Send Message
                   <Send className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </button>
                 <div className="flex items-center gap-4">
@@ -1568,72 +1526,34 @@ function Footer() {
 
 function FAB() {
   const scrollY = useScrollY();
-  const fabRef = useRef<HTMLDivElement | null>(null);
   const heroHeight = typeof window !== "undefined" ? window.innerHeight : 800;
   const contactTop = typeof window !== "undefined"
     ? (document.getElementById("contact")?.offsetTop ?? Infinity)
     : Infinity;
   const visible = scrollY > heroHeight * 0.6 && scrollY < contactTop - 80;
   const [hovered, setHovered] = useState<"mail" | "download" | null>(null);
+  const [nearFAB, setNearFAB] = useState(false);
   const [idle, setIdle] = useState(false);
-  const [pointerNear, setPointerNear] = useState(false);
 
   useEffect(() => {
-    if (pointerNear || hovered) {
-      setIdle(false);
-      return;
-    }
-
     setIdle(false);
     const t = setTimeout(() => setIdle(true), 2500);
     return () => clearTimeout(t);
-  }, [scrollY, pointerNear, hovered]);
-
-  useEffect(() => {
-    const handlePointerMove = (event: PointerEvent) => {
-      const element = fabRef.current;
-      if (!element) return;
-
-      const rect = element.getBoundingClientRect();
-      const proximity = 140;
-      const near =
-        event.clientX >= rect.left - proximity &&
-        event.clientX <= rect.right + proximity &&
-        event.clientY >= rect.top - proximity &&
-        event.clientY <= rect.bottom + proximity;
-
-      setPointerNear(near);
-      if (near) setIdle(false);
-    };
-
-    const handlePointerLeave = () => setPointerNear(false);
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerleave", handlePointerLeave);
-
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerleave", handlePointerLeave);
-    };
-  }, []);
+  }, [scrollY]);
 
   const primaryText = hovered === "download" ? "Download my resume" : "Send me a message";
   const secondaryText = hovered === "download" ? "or send me a message" : "or download my resume";
-  const shouldShow = !idle || hovered || pointerNear;
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
-          ref={fabRef}
           initial={{ opacity: 0, y: 20, scale: 0.94 }}
-          animate={{ opacity: shouldShow ? 1 : 0, y: shouldShow ? 0 : 20, scale: shouldShow ? 1 : 0.96 }}
+          animate={{ opacity: idle && !hovered && !nearFAB ? 0 : 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.94 }}
-          transition={{
-            opacity: { duration: 0.24, ease: "easeOut" },
-            y: { type: "spring", stiffness: 360, damping: 30 },
-            scale: { duration: 0.2, ease: "easeOut" },
-          }}
+          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+          onMouseEnter={() => setNearFAB(true)}
+          onMouseLeave={() => setNearFAB(false)}
           className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 pl-5 pr-2 py-2 rounded-full bg-surf/90 backdrop-blur-xl border border-ink/[0.08]"
           style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.08)" }}
         >
@@ -1793,7 +1713,7 @@ function ProjectNav() {
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            <ThemeToggle />
+            <ThemeToggle className="scale-[0.72] origin-center" />
             <a
               href={resumePdf}
               download="Safiyudheen_Resume.pdf"
@@ -1812,7 +1732,7 @@ function ProjectNav() {
           </div>
 
           <div className="md:hidden flex items-center gap-1">
-            <ThemeToggle />
+            <ThemeToggle className="scale-[0.72] origin-center" />
             <button
               className="p-1.5 text-ink"
               onClick={() => setMobileOpen((v) => !v)}
@@ -1954,70 +1874,588 @@ function ProjectPage() {
               ].map((meta, i) => (
                 <div key={i} className="bg-surf px-6 py-5 last:col-span-2 sm:last:col-span-1">
                   <p className="text-[0.62rem] font-mono tracking-[0.2em] text-ink/30 uppercase mb-1.5">{meta.label}</p>
-                  <p className="text-sm font-medium text-ink/75 leading-snug">{meta.value}</p>
+                  <p className="text-sm font-medium text-ink/75 leading-snug">
+                    {meta.label === "Tools"
+                      ? (meta.value as string).split(", ").filter(t => t !== "Articulate Storyline").join(", ")
+                      : meta.value}
+                  </p>
                 </div>
               ))}
             </motion.div>
 
-            {/* Hero image */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-              className="rounded-2xl overflow-hidden bg-[#DEDEDC]"
-              style={{ height: "clamp(320px, 60vh, 680px)" }}
-            >
-              <img
-                src={project.image}
-                alt={project.title}
-                className="w-full h-full object-cover"
-              />
-            </motion.div>
+            {/* Hero image — only shown for projects with cover images ready */}
+            {[1, 3].includes(project.id) && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.98 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+                className={`rounded-2xl overflow-hidden ${
+                  project.id === 3
+                    ? "bg-surf"
+                    : "bg-[#DEDEDC] h-[clamp(240px,45vh,480px)] md:h-[clamp(264px,50vh,528px)]"
+                }`}
+              >
+                {project.id === 3 ? (
+                  <>
+                    <img
+                      src={imgRubBankCoverMobile}
+                      alt={project.title}
+                      className="w-full h-full object-contain md:hidden"
+                    />
+                    <img
+                      src={imgRubBankCover}
+                      alt={project.title}
+                      className="w-full h-full object-contain hidden md:block"
+                    />
+                  </>
+                ) : project.id === 1 ? (
+                  <>
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover md:hidden"
+                      style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
+                    />
+                    <img
+                      src={imgGrubGoDesktopCover}
+                      alt={project.title}
+                      className="w-full h-full object-cover object-center hidden md:block"
+                    />
+                  </>
+                ) : null}
+              </motion.div>
+            )}
           </div>
         </section>
 
-        {/* ── Case Study Placeholder ───────────────────────────────────── */}
-        <section className="py-24 bg-surf">
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="max-w-2xl mx-auto text-center py-20 px-8 bg-card-bg rounded-3xl border border-ink/[0.06]"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-[#3B6FE8]/8 flex items-center justify-center mx-auto mb-7">
-                <div className="w-6 h-6 rounded-full border-2 border-[#3B6FE8]/40 border-dashed" />
-              </div>
-              <h2 className="font-display text-2xl font-semibold text-ink mb-3 tracking-[-0.02em]">
-                Case study coming soon
-              </h2>
-              <p className="text-ink/45 leading-[1.8] text-sm">
-                {"A detailed walkthrough of this project — including research, process, decisions, and outcomes — is being prepared. Check back shortly."}
-              </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                {project.behanceUrl && (
-                  <a
-                    href={project.behanceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
+        {/* ── Case Study Content ────────────────────────────────────────── */}
+        {project.id === 1 ? (
+          <GrubGoCaseStudyContent />
+        ) : project.id === 3 ? (
+          <RubBankCaseStudyContent />
+        ) : project.id === 5 ? (
+          <NxtBankCaseStudyContent />
+        ) : project.id === 25 ? (
+          <>
+            {/* Motion Design Showreel — landscape tablet */}
+            <section className="py-20 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative w-full"
+                    style={{ maxWidth: 860 }}
                   >
-                    {project.behanceUrl.includes("drive.google") ? "Watch Showreel" : "View on Behance"}
-                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </a>
-                )}
-                <a
-                  href="mailto:safiyudheen@gmail.com"
-                  className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  Ask about this project
-                </a>
+                    <div
+                      className="relative"
+                      style={{
+                        borderRadius: 28,
+                        background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                        boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 40px 80px rgba(0,0,0,0.45), 0 8px 24px rgba(0,0,0,0.3)",
+                        padding: "18px 14px",
+                      }}
+                    >
+                      <div className="absolute left-1/2 -translate-x-1/2" style={{ top: 7, width: 6, height: 6, borderRadius: "50%", background: "#333", boxShadow: "inset 0 0 0 1px #555" }} />
+                      <div className="absolute" style={{ top: -4, right: 120, width: 40, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 60, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 24, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="relative overflow-hidden" style={{ borderRadius: 14, background: "#000", aspectRatio: "16 / 9" }}>
+                        <iframe
+                          src="https://player.vimeo.com/video/1218719202?badge=0&autopause=0&player_id=0&app_id=58479"
+                          className="absolute inset-0 w-full h-full border-0"
+                          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          title="Motion Design Showreel"
+                          allowFullScreen
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
               </div>
-            </motion.div>
-          </div>
-        </section>
+            </section>
+            {/* Thank you card */}
+            <section className="py-24 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="max-w-2xl mx-auto text-center">
+                  <div className="flex items-center justify-center gap-2 mb-8">
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                    <div className="w-2 h-2 rounded-full bg-[#3B6FE8]/60" />
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                  </div>
+                  <p className="text-[0.7rem] font-mono tracking-[0.25em] uppercase text-[#3B6FE8]/70 mb-4">{project.title}</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-5">Thank you for watching</h2>
+                  <p className="text-ink/50 text-sm leading-[1.9] mb-10 max-w-lg mx-auto">A collection of motion work spanning explainer videos and visual storytelling projects did for Byjus and HighRadius.&nbsp;&nbsp;Reach out if you would like to collaborate or explore the craft behind each piece.</p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    {project.behanceUrl && (
+                      <a href={project.behanceUrl} target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">Watch the Video<ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></a>
+                    )}
+                    <a href="mailto:safiyudheen@gmail.com" className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors">
+                      <Mail className="w-3.5 h-3.5" />
+                      Ask about this project
+                    </a>
+                  </div>
+                  <div className="mt-12 h-px bg-ink/[0.06] w-full" />
+                </motion.div>
+              </div>
+            </section>
+          </>
+        ) : project.id === 13 ? (
+          <>
+            {/* Tynker Explainer Video — landscape tablet */}
+            <section className="py-20 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative w-full"
+                    style={{ maxWidth: 860 }}
+                  >
+                    <div
+                      className="relative"
+                      style={{
+                        borderRadius: 28,
+                        background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                        boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 40px 80px rgba(0,0,0,0.45), 0 8px 24px rgba(0,0,0,0.3)",
+                        padding: "18px 14px",
+                      }}
+                    >
+                      <div className="absolute left-1/2 -translate-x-1/2" style={{ top: 7, width: 6, height: 6, borderRadius: "50%", background: "#333", boxShadow: "inset 0 0 0 1px #555" }} />
+                      <div className="absolute" style={{ top: -4, right: 120, width: 40, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 60, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 24, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="relative overflow-hidden" style={{ borderRadius: 14, background: "#000", aspectRatio: "16 / 9" }}>
+                        <iframe
+                          src="https://player.vimeo.com/video/1218719990?badge=0&autopause=0&player_id=0&app_id=58479"
+                          className="absolute inset-0 w-full h-full border-0"
+                          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          title="Tynker Explainer Video"
+                          allowFullScreen
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+            {/* Thank you card */}
+            <section className="py-24 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="max-w-2xl mx-auto text-center">
+                  <div className="flex items-center justify-center gap-2 mb-8">
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                    <div className="w-2 h-2 rounded-full bg-[#3B6FE8]/60" />
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                  </div>
+                  <p className="text-[0.7rem] font-mono tracking-[0.25em] uppercase text-[#3B6FE8]/70 mb-4">{project.title}</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-5">Thank you for watching</h2>
+                  <p className="text-ink/50 text-sm leading-[1.9] mb-10 max-w-lg mx-auto">
+                    This explainer video was crafted to make complex ideas feel simple and engaging. Reach out if you would like to collaborate on a similar project.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    {project.behanceUrl && (
+                      <a href={project.behanceUrl} target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">
+                        Watch on Behance
+                        <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </a>
+                    )}
+                    <a href="mailto:safiyudheen@gmail.com" className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors">
+                      <Mail className="w-3.5 h-3.5" />
+                      Ask about this project
+                    </a>
+                  </div>
+                  <div className="mt-12 h-px bg-ink/[0.06] w-full" />
+                </motion.div>
+              </div>
+            </section>
+          </>
+        ) : project.id === 4 ? (
+          <>
+            {/* EGfin — portrait phone with Figma prototype */}
+            <section className="py-20 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative"
+                    style={{
+                      width: 280,
+                      height: 606,
+                      borderRadius: 44,
+                      background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                      boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 32px 64px rgba(0,0,0,0.5), 0 6px 20px rgba(0,0,0,0.35)",
+                      padding: "12px 9px",
+                    }}
+                  >
+                    {/* Silent switch */}
+                    <div className="absolute" style={{ left: -4, top: 90, width: 4, height: 14, borderRadius: "3px 0 0 3px", background: "#252525", boxShadow: "-1px 0 0 #505050" }} />
+                    {/* Volume buttons */}
+                    <div className="absolute" style={{ left: -4, top: 124, width: 4, height: 30, borderRadius: "3px 0 0 3px", background: "#252525", boxShadow: "-1px 0 0 #505050" }} />
+                    <div className="absolute" style={{ left: -4, top: 164, width: 4, height: 30, borderRadius: "3px 0 0 3px", background: "#252525", boxShadow: "-1px 0 0 #505050" }} />
+                    {/* Power button */}
+                    <div className="absolute" style={{ right: -4, top: 144, width: 4, height: 48, borderRadius: "0 3px 3px 0", background: "#252525", boxShadow: "1px 0 0 #505050" }} />
+                    {/* Screen */}
+                    <div className="relative overflow-hidden" style={{ width: "100%", height: "100%", borderRadius: 34, background: "#000" }}>
+                      <iframe
+                        src="https://embed.figma.com/proto/6B3F2Z8DJMe5AvleeDrBIn/Portfolio-Pages?node-id=122-6820&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=122%3A6847&embed-host=share&hide-ui=1"
+                        style={{
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          width: 360,
+                          height: 800,
+                          border: "none",
+                          transform: "scale(0.728)",
+                          transformOrigin: "top left",
+                        }}
+                        allowFullScreen
+                        title="EGfin Prototype"
+                      />
+                      {/* Dynamic island */}
+                      <div className="absolute left-1/2 -translate-x-1/2 z-10 pointer-events-none" style={{ top: 10, width: 96, height: 24, borderRadius: 14, background: "#000" }} />
+                      {/* Home indicator */}
+                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 pointer-events-none" style={{ width: 100, height: 4, borderRadius: 3, background: "rgba(255,255,255,0.3)" }} />
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+            {/* Thank you card */}
+            <section className="py-24 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="max-w-2xl mx-auto text-center">
+                  <div className="flex items-center justify-center gap-2 mb-8">
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                    <div className="w-2 h-2 rounded-full bg-[#3B6FE8]/60" />
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                  </div>
+                  <p className="text-[0.7rem] font-mono tracking-[0.25em] uppercase text-[#3B6FE8]/70 mb-4">{project.title}</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-5">Thank you for exploring</h2>
+                  <p className="text-ink/50 text-sm leading-[1.9] mb-10 max-w-lg mx-auto">
+                    A gamified stock-prediction experience designed to make fintech feel engaging. Reach out if you would like to collaborate or learn more about the design decisions behind this project.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    {project.behanceUrl && (
+                      <a href={project.behanceUrl} target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">
+                        View on Behance
+                        <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </a>
+                    )}
+                    <a href="mailto:safiyudheen@gmail.com" className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors">
+                      <Mail className="w-3.5 h-3.5" />
+                      Ask about this project
+                    </a>
+                  </div>
+                  <div className="mt-12 h-px bg-ink/[0.06] w-full" />
+                </motion.div>
+              </div>
+            </section>
+          </>
+        ) : project.id === 17 ? (
+          <>
+            {/* Willow — Know Challenge */}
+            <section className="py-20 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="text-center mb-12">
+                  <p className="text-[1.09rem] font-mono tracking-[0.22em] text-[#3B6FE8] uppercase mb-3">01 — Know Challenge</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-4">Gamified Knowledge Testing</h2>
+                  <p className="text-ink/50 text-sm max-w-xl mx-auto leading-relaxed">Test platform UI for gamified general knowledge challenges. Fully interactive prototype with onboarding, quiz and results flows.</p>
+                </div>
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative w-full"
+                    style={{ maxWidth: 860 }}
+                  >
+                    <div
+                      className="relative"
+                      style={{
+                        borderRadius: 28,
+                        background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                        boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 40px 80px rgba(0,0,0,0.45), 0 8px 24px rgba(0,0,0,0.3)",
+                        padding: "18px 14px",
+                      }}
+                    >
+                      <div className="absolute left-1/2 -translate-x-1/2" style={{ top: 7, width: 6, height: 6, borderRadius: "50%", background: "#333", boxShadow: "inset 0 0 0 1px #555" }} />
+                      <div className="absolute" style={{ top: -4, right: 120, width: 40, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 60, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 24, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="relative overflow-hidden" style={{ borderRadius: 14, background: "#000", aspectRatio: "16 / 9" }}>
+                        <iframe
+                          src="https://embed.figma.com/proto/6B3F2Z8DJMe5AvleeDrBIn/Portfolio-Pages?node-id=332-47060&scaling=scale-down-width&content-scaling=fixed&page-id=332%3A46309&starting-point-node-id=332%3A47060&p=f&hide-ui=1&embed-host=share"
+                          className="absolute inset-0 w-full h-full border-0"
+                          allowFullScreen
+                          title="Willow — Know Challenge Prototype"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+                <div className="mt-8 flex justify-center gap-3">
+                  <a href="https://www.behance.net/gallery/172803993/Willow-Know-Challenge-Online-Test-Platform" target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">
+                    View on Behance <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            {/* Willow — Learn with Cards */}
+            <section className="py-20 bg-card-subtle border-y border-ink/[0.05]">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="text-center mb-12">
+                  <p className="text-[1.09rem] font-mono tracking-[0.22em] text-[#3B6FE8] uppercase mb-3">02 — Learn with Cards</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-4">Micro-Learning Flashcards</h2>
+                  <p className="text-ink/50 text-sm max-w-xl mx-auto leading-relaxed">Swipeable card-based learning prototype for bite-sized topic mastery. Exploring micro-learning via intuitive card mechanics.</p>
+                </div>
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative w-full"
+                    style={{ maxWidth: 860 }}
+                  >
+                    <div
+                      className="relative"
+                      style={{
+                        borderRadius: 28,
+                        background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                        boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 40px 80px rgba(0,0,0,0.45), 0 8px 24px rgba(0,0,0,0.3)",
+                        padding: "18px 14px",
+                      }}
+                    >
+                      <div className="absolute left-1/2 -translate-x-1/2" style={{ top: 7, width: 6, height: 6, borderRadius: "50%", background: "#333", boxShadow: "inset 0 0 0 1px #555" }} />
+                      <div className="absolute" style={{ top: -4, right: 120, width: 40, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 60, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 24, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="relative overflow-hidden" style={{ borderRadius: 14, background: "#000", aspectRatio: "16 / 9" }}>
+                        <iframe
+                          src="https://embed.figma.com/proto/6B3F2Z8DJMe5AvleeDrBIn/Portfolio-Pages?node-id=332-49955&scaling=scale-down-width&content-scaling=fixed&page-id=332%3A46309&starting-point-node-id=332%3A49955&p=f&hide-ui=1&embed-host=share"
+                          className="absolute inset-0 w-full h-full border-0"
+                          allowFullScreen
+                          title="Willow — Learn with Cards Prototype"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+                <div className="mt-8 flex justify-center gap-3">
+                  <a href="https://www.behance.net/gallery/172803471/Willow-Learn-with-Flash-Card-UI" target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">
+                    View on Behance <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            {/* Willow — AI Tutor Chatbot */}
+            <section className="py-20 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="text-center mb-12">
+                  <p className="text-[1.09rem] font-mono tracking-[0.22em] text-[#3B6FE8] uppercase mb-3">03 — AI Tutor Chatbot</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-4">AI-Powered Tutoring Chat</h2>
+                  <p className="text-ink/50 text-sm max-w-xl mx-auto leading-relaxed">Conversational AI tutor interface for subject-specific learning dialogues. Chat interface designed for AI-powered maths and science tutoring.</p>
+                </div>
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative w-full"
+                    style={{ maxWidth: 860 }}
+                  >
+                    <div
+                      className="relative"
+                      style={{
+                        borderRadius: 28,
+                        background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                        boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 40px 80px rgba(0,0,0,0.45), 0 8px 24px rgba(0,0,0,0.3)",
+                        padding: "18px 14px",
+                      }}
+                    >
+                      <div className="absolute left-1/2 -translate-x-1/2" style={{ top: 7, width: 6, height: 6, borderRadius: "50%", background: "#333", boxShadow: "inset 0 0 0 1px #555" }} />
+                      <div className="absolute" style={{ top: -4, right: 120, width: 40, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 60, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="absolute" style={{ top: -4, right: 24, width: 28, height: 4, borderRadius: "3px 3px 0 0", background: "#252525", boxShadow: "0 -1px 0 #505050" }} />
+                      <div className="relative overflow-hidden" style={{ borderRadius: 14, background: "#000", aspectRatio: "16 / 9" }}>
+                        <iframe
+                          src="https://embed.figma.com/proto/6B3F2Z8DJMe5AvleeDrBIn/Portfolio-Pages?node-id=332-46310&scaling=scale-down-width&content-scaling=fixed&page-id=332%3A46309&starting-point-node-id=332%3A46310&p=f&hide-ui=1&embed-host=share"
+                          className="absolute inset-1 w-full h-full border-0"
+                          allowFullScreen
+                          title="Willow — AI Tutor Chatbot Prototype"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+                <div className="mt-8 flex justify-center gap-3">
+                  <a href="https://www.behance.net/gallery/172810349/Willow-AI-Tutor-Chatbot-Interface" target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">
+                    View on Behance <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            {/* Thank you card */}
+            <section className="py-24 bg-card-subtle border-t border-ink/[0.05]">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="max-w-2xl mx-auto text-center">
+                  <div className="flex items-center justify-center gap-2 mb-8">
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                    <div className="w-2 h-2 rounded-full bg-[#3B6FE8]/60" />
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                  </div>
+                  <p className="text-[0.7rem] font-mono tracking-[0.25em] uppercase text-[#3B6FE8]/70 mb-4">Willow — EdTech Learning Suite</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-5">Thank you for exploring</h2>
+                  <p className="text-ink/50 text-sm leading-[1.9] mb-10 max-w-lg mx-auto">
+                    Three interconnected learning experiences designed to make education feel engaging and intuitive. Reach out if you would like to collaborate or learn more about the design decisions.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <a href="mailto:safiyudheen@gmail.com" className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors">
+                      <Mail className="w-3.5 h-3.5" />
+                      Ask about this project
+                    </a>
+                  </div>
+                  <div className="mt-12 h-px bg-ink/[0.06] w-full" />
+                </motion.div>
+              </div>
+            </section>
+          </>
+        ) : [8, 9, 10].includes(project.id) ? (
+          <>
+            {/* Fresh Now — portrait phone video */}
+            <section className="py-20 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <div className="flex justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 32 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="relative"
+                    style={{
+                      width: 280,
+                      borderRadius: 44,
+                      background: "linear-gradient(160deg, #2e2e2e 0%, #111 55%, #1c1c1c 100%)",
+                      boxShadow: "0 0 0 1.5px #3d3d3d, inset 0 0 0 1px #4a4a4a, 0 40px 80px rgba(0,0,0,0.45), 0 12px 32px rgba(0,0,0,0.35)",
+                      padding: "14px 9px",
+                    }}
+                  >
+                    {/* Side buttons */}
+                    <div className="absolute" style={{ top: 80, left: -3, width: 3, height: 28, borderRadius: "3px 0 0 3px", background: "#252525", boxShadow: "-1px 0 0 #505050" }} />
+                    <div className="absolute" style={{ top: 120, left: -3, width: 3, height: 44, borderRadius: "3px 0 0 3px", background: "#252525", boxShadow: "-1px 0 0 #505050" }} />
+                    <div className="absolute" style={{ top: 172, left: -3, width: 3, height: 44, borderRadius: "3px 0 0 3px", background: "#252525", boxShadow: "-1px 0 0 #505050" }} />
+                    <div className="absolute" style={{ top: 110, right: -3, width: 3, height: 60, borderRadius: "0 3px 3px 0", background: "#252525", boxShadow: "1px 0 0 #505050" }} />
+                    {/* Screen */}
+                    <div
+                      className="relative overflow-hidden"
+                      style={{ borderRadius: 34, background: "#000", width: "100%", aspectRatio: "9 / 16" }}
+                    >
+                      <iframe
+                        src={`https://player.vimeo.com/video/${project.id === 8 ? "1218720673" : project.id === 9 ? "1218720672" : "1218720671"}?badge=0&autopause=0&player_id=0&app_id=58479`}
+                        className="absolute inset-0 w-full h-full border-0"
+                        allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        title={project.title}
+                        allowFullScreen
+                      />
+                      {/* Dynamic island */}
+                      <div className="absolute top-3 left-1/2 -translate-x-1/2" style={{ width: 90, height: 26, borderRadius: 13, background: "#000", zIndex: 2 }} />
+                      {/* Home indicator */}
+                      <div className="absolute bottom-2 left-1/2 -translate-x-1/2" style={{ width: 100, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.3)", zIndex: 2 }} />
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+            {/* Thank you card */}
+            <section className="py-24 bg-surf">
+              <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+                <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="max-w-2xl mx-auto text-center">
+                  <div className="flex items-center justify-center gap-2 mb-8">
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                    <div className="w-2 h-2 rounded-full bg-[#3B6FE8]/60" />
+                    <div className="h-px w-12 bg-[#3B6FE8]/30" />
+                  </div>
+                  <p className="text-[0.7rem] font-mono tracking-[0.25em] uppercase text-[#3B6FE8]/70 mb-4">{project.title}</p>
+                  <h2 className="font-display text-3xl lg:text-4xl font-semibold text-ink tracking-[-0.02em] mb-5">Thank you for watching</h2>
+                  <p className="text-ink/50 text-sm leading-[1.9] mb-10 max-w-lg mx-auto">
+                    This campaign film was created to capture the energy and spirit of the Fresh Now brand. Reach out if you would like to collaborate on a similar project.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    {project.behanceUrl && (
+                      <a href={project.behanceUrl} target="_blank" rel="noreferrer" className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300">
+                        Watch on Behance
+                        <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </a>
+                    )}
+                    <a href="mailto:safiyudheen@gmail.com" className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors">
+                      <Mail className="w-3.5 h-3.5" />
+                      Ask about this project
+                    </a>
+                  </div>
+                  <div className="mt-12 h-px bg-ink/[0.06] w-full" />
+                </motion.div>
+              </div>
+            </section>
+          </>
+        ) : (
+          <section className="py-24 bg-surf">
+            <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="max-w-2xl mx-auto text-center py-20 px-8 bg-card-bg rounded-3xl border border-ink/[0.06]"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-[#3B6FE8]/8 flex items-center justify-center mx-auto mb-7">
+                  <div className="w-6 h-6 rounded-full border-2 border-[#3B6FE8]/40 border-dashed" />
+                </div>
+                <h2 className="font-display text-2xl font-semibold text-ink mb-3 tracking-[-0.02em]">
+                  Case study coming soon
+                </h2>
+                <p className="text-ink/45 leading-[1.8] text-sm">
+                  {"A detailed walkthrough of this project — including research, process, decisions, and outcomes — is being prepared. Check back shortly."}
+                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  {project.behanceUrl && (
+                    <a
+                      href={project.behanceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group flex items-center gap-2 px-5 py-2.5 bg-ink text-surf text-sm font-semibold rounded-full hover:bg-[#3B6FE8] transition-colors duration-300"
+                    >
+                      {project.behanceUrl.includes("drive.google") ? "Watch Showreel" : "View on Behance"}
+                      <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </a>
+                  )}
+                  <a
+                    href="mailto:safiyudheen@gmail.com"
+                    className="flex items-center gap-2 px-5 py-2.5 border border-ink/15 text-ink text-sm font-semibold rounded-full hover:border-ink/40 transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    Ask about this project
+                  </a>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+        )}
 
         {/* ── Cross Navigation ─────────────────────────────────────────── */}
         <section className="py-20 bg-surf border-t border-ink/[0.06]">
@@ -2031,7 +2469,7 @@ function ProjectPage() {
             {sameCategory.length > 0 && (
               <>
                 <h3 className="font-display text-xl font-semibold text-ink tracking-[-0.02em] mb-6">
-                  More {project.category === "Motion Design" ? "Motion & Learning" : project.category}
+                  More {project.category}
                 </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-16">
                   {sameCategory.map((sibling, i) => (
